@@ -46,3 +46,5 @@ zamiast losowania zawodnika w wybranym zespole
 - Dodano endpoint zwracający listę wszystkich zawodników w module OutgoingApi
 - Przeniesiono reprezentację JSON/XML zasobów API do modułu OutgoingApi
 - Dodano moduł OutgoingApi do konfiguracji deptrac
+- Naprawiono brak konfiguracji deptrac dla modułu Account
+

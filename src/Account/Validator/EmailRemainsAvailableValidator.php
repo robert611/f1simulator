@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Account\Validator;
 
-use Security\Repository\UserRepository;
+use Security\SecurityFacadeInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 
 final class EmailRemainsAvailableValidator extends ConstraintValidator
 {
     public function __construct(
-        private readonly UserRepository $userRepository,
+        private readonly SecurityFacadeInterface $securityFacade,
     ) {
     }
 
@@ -25,9 +25,7 @@ final class EmailRemainsAvailableValidator extends ConstraintValidator
             return;
         }
 
-        $queryResult = $this->userRepository->count(['email' => $value]);
-
-        if ($queryResult > 0) {
+        if ($this->securityFacade->isEmailTaken((string) $value)) {
             $this->context
                 ->buildViolation($constraint->message)
                 ->addViolation();

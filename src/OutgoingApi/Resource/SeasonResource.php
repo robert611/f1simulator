@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OutgoingApi\Resource;
 
 use Computer\Contract\SeasonDTO;
-use OutgoingApi\Contract\OutgoingApiDateTimeSerializer;
 
 final class SeasonResource
 {

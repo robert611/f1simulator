@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OutgoingApi\Contract;
+namespace OutgoingApi\Resource;
 
 use DateTimeImmutable;
 use DateTimeZone;

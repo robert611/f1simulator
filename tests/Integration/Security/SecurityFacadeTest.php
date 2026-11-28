@@ -38,4 +38,15 @@ final class SecurityFacadeTest extends KernelTestCase
         self::assertEquals($user2->getId(), $result[1]->getId());
         self::assertEquals($user3->getId(), $result[2]->getId());
     }
+
+    #[Test]
+    public function it_checks_if_email_is_taken(): void
+    {
+        // given
+        $this->fixtures->aCustomUser('mark17821', 'mark17821@gmail.com');
+
+        // when & then
+        self::assertTrue($this->securityFacade->isEmailTaken('mark17821@gmail.com'));
+        self::assertFalse($this->securityFacade->isEmailTaken('someone.else@gmail.com'));
+    }
 }
