@@ -19,9 +19,10 @@ security:
             stateless: true
             provider: app_user_provider
             user_checker: Security\Service\UserChecker
-            entry_point: OutgoingApi\Service\ApiAuthenticationEntryPoint
+            entry_point: OutgoingApi\Service\ApiAuthenticationHandler
             access_token:
                 token_handler: OutgoingApi\Service\ApiTokenHandler
+                failure_handler: OutgoingApi\Service\ApiAuthenticationHandler
         main:
             lazy: true
             user_checker: Security\Service\UserChecker
