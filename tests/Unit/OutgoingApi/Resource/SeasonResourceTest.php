@@ -2,20 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Computer\Contract;
+namespace Tests\Unit\OutgoingApi\Resource;
 
 use Computer\Contract\SeasonDTO;
 use Computer\Entity\Season;
 use DateTimeImmutable;
+use OutgoingApi\Resource\SeasonResource;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Security\Entity\User;
 use Tests\Common\PrivateProperty;
 
-final class SeasonDTOTest extends TestCase
+final class SeasonResourceTest extends TestCase
 {
     #[Test]
-    public function dto_can_be_serialized(): void
+    public function it_maps_season_dto_to_api_representation(): void
     {
         // given
         $user = new User();
@@ -28,7 +29,7 @@ final class SeasonDTOTest extends TestCase
         PrivateProperty::set($season, 'updatedAt', new DateTimeImmutable('2025-10-10 17:45:20'));
 
         // when
-        $seasonDTO = SeasonDTO::fromEntity($season);
+        $result = SeasonResource::fromDTO(SeasonDTO::fromEntity($season));
 
         // then
         self::assertEquals([
@@ -40,6 +41,6 @@ final class SeasonDTOTest extends TestCase
             'completedAt' => null,
             'createdAt' => '2025-10-10T17:00:00Z',
             'updatedAt' => '2025-10-10T17:45:20Z',
-        ], $seasonDTO->jsonSerialize());
+        ], $result);
     }
 }
