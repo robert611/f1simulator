@@ -132,6 +132,7 @@ final class SeasonsGetControllerTest extends WebTestCase
 
         // then
         self::assertEquals(Response::HTTP_NOT_FOUND, $this->client->getResponse()->getStatusCode());
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
 
         // and then
         $responseContent = $this->client->getResponse()->getContent();

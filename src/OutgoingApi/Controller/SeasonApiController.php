@@ -8,6 +8,7 @@ use Computer\ComputerFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OutgoingApi\Documentation\FormatNotAcceptableDocumentation;
 use OutgoingApi\Documentation\SeasonDocumentation;
+use OutgoingApi\Documentation\UnauthorizedDocumentation;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
@@ -48,12 +49,16 @@ final class SeasonApiController extends BaseOutgoingApiController
     #[OA\Response(
         response: 401,
         description: 'Authentication failed.',
+        content: new OA\MediaType(
+            mediaType: 'application/problem+json',
+            schema: new OA\Schema(ref: new Model(type: UnauthorizedDocumentation::class))
+        ),
     )]
     #[OA\Response(
         response: 406,
         description: 'None of the supported formats is acceptable.',
         content: new OA\MediaType(
-            mediaType: 'application/json',
+            mediaType: 'application/problem+json',
             schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
         ),
     )]
@@ -83,13 +88,17 @@ final class SeasonApiController extends BaseOutgoingApiController
     #[OA\Response(
         response: 401,
         description: 'Authentication failed.',
+        content: new OA\MediaType(
+            mediaType: 'application/problem+json',
+            schema: new OA\Schema(ref: new Model(type: UnauthorizedDocumentation::class))
+        ),
     )]
     #[OA\Response(
         response: 404,
         description: 'Resource not found.',
         content: [
             new OA\MediaType(
-                mediaType: 'application/json',
+                mediaType: 'application/problem+json',
                 schema: new OA\Schema(
                     properties: [
                         new OA\Property(
@@ -109,7 +118,7 @@ final class SeasonApiController extends BaseOutgoingApiController
                 ),
             ),
             new OA\MediaType(
-                mediaType: 'application/xml',
+                mediaType: 'application/problem+xml',
                 schema: new OA\Schema(
                     properties: [
                         new OA\Property(
@@ -136,7 +145,7 @@ final class SeasonApiController extends BaseOutgoingApiController
         response: 406,
         description: 'None of the supported formats is acceptable.',
         content: new OA\MediaType(
-            mediaType: 'application/json',
+            mediaType: 'application/problem+json',
             schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
         ),
     )]

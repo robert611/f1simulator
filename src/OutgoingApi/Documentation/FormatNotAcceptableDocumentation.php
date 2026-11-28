@@ -15,7 +15,7 @@ use OpenApi\Attributes as OA;
 final class FormatNotAcceptableDocumentation
 {
     #[OA\Property(
-        type: 'title',
+        type: 'string',
         example: 'Not Acceptable',
         nullable: false,
     )]
@@ -30,7 +30,7 @@ final class FormatNotAcceptableDocumentation
 
     #[OA\Property(
         type: 'string',
-        example: 'Supported media types: application\json, application\xml, text\xml.',
+        example: 'Supported media types: application/json, application/xml, text/xml.',
         nullable: false,
     )]
     public string $detail;
