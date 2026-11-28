@@ -146,6 +146,7 @@ final class ApiTokenAuthenticationTest extends WebTestCase
         return [
             ['GET', '/api/seasons'],
             ['GET', '/api/seasons/1000'],
+            ['GET', '/api/drivers'],
         ];
     }
 }
