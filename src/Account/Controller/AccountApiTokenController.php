@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Account\Controller;
 
-use OutgoingApi\Service\ApiTokenService;
+use OutgoingApi\OutgoingApiFacadeInterface;
 use Shared\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +15,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class AccountApiTokenController extends BaseController
 {
     public function __construct(
-        private readonly ApiTokenService $apiTokenService,
+        private readonly OutgoingApiFacadeInterface $outgoingApiFacade,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -24,7 +24,7 @@ final class AccountApiTokenController extends BaseController
     public function index(): Response
     {
         return $this->render('@account/api_token.html.twig', [
-            'apiToken' => $this->apiTokenService->getUserToken($this->getUser()),
+            'apiToken' => $this->outgoingApiFacade->getUserApiToken($this->getUser()),
         ]);
     }
 
@@ -37,7 +37,7 @@ final class AccountApiTokenController extends BaseController
             throw $this->createAccessDeniedException();
         }
 
-        $plainToken = $this->apiTokenService->generate($this->getUser());
+        $plainToken = $this->outgoingApiFacade->generateApiToken($this->getUser());
 
         // One-time display: the flash is removed from the session as soon as the page reads it.
         $this->addFlash('api_token_plain', $plainToken);

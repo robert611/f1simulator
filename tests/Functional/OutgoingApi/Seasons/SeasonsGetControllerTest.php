@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Functional\OutgoingApi\Seasons;
 
-use OutgoingApi\Contract\OutgoingApiDateTimeSerializer;
+use OutgoingApi\Resource\OutgoingApiDateTimeSerializer;
 use PHPUnit\Framework\Attributes\Test;
 use Shared\Service\TokenGenerator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
