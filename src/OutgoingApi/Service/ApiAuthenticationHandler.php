@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace OutgoingApi\Service;
 
-use Security\Service\UserIsBlockedException;
-use Security\Service\UserIsDeletedException;
-use Security\Service\UserNotConfirmedException;
+use Security\Contract\UserIsBlockedException;
+use Security\Contract\UserIsDeletedException;
+use Security\Contract\UserNotConfirmedException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

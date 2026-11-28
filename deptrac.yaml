@@ -50,6 +50,10 @@ deptrac:
           collectors:
               - { type: class, value: ^Multiplayer\\Contract\\.* }
 
+        - name: OutgoingApi
+          collectors:
+              - { type: class, value: ^OutgoingApi\\.* }
+
         - name: Security
           collectors:
               - type: bool
@@ -99,6 +103,12 @@ deptrac:
             - Shared
         Multiplayer_Allowed:
             - Multiplayer
+
+        OutgoingApi:
+            - Computer_Allowed
+            - Domain_Allowed
+            - Security_Allowed
+            - Shared
 
         Security:
             - Mailer_Allowed

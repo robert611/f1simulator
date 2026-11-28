@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Contract\DTO;
 
 use Domain\Entity\Driver;
-use JsonSerializable;
 
-class DriverDTO implements JsonSerializable
+class DriverDTO
 {
     private int $id;
     private string $name;
@@ -71,16 +70,5 @@ class DriverDTO implements JsonSerializable
         }
 
         return $driversDTO;
-    }
-
-    public function jsonSerialize(): array
-    {
-        return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'surname' => $this->surname,
-            'carNumber' => $this->carNumber,
-            'teamId' => $this->team->getId(),
-        ];
     }
 }

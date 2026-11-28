@@ -9,6 +9,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OutgoingApi\Documentation\FormatNotAcceptableDocumentation;
 use OutgoingApi\Documentation\SeasonDocumentation;
 use OutgoingApi\Documentation\UnauthorizedDocumentation;
+use OutgoingApi\Resource\SeasonResource;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
@@ -66,6 +67,7 @@ final class SeasonApiController extends BaseOutgoingApiController
     public function list(): Response
     {
         $seasons = $this->computerFacade->getUserSeasons($this->getUser()->getId());
+        $seasons = array_map(SeasonResource::fromDTO(...), $seasons);
 
         return $this->apiResponse($seasons, xmlRootName: 'seasons', xmlItemName: 'season');
     }
@@ -162,6 +164,6 @@ final class SeasonApiController extends BaseOutgoingApiController
             return $this->resourceNotFound('Season not found');
         }
 
-        return $this->apiResponse($season, xmlRootName: 'season');
+        return $this->apiResponse(SeasonResource::fromDTO($season), xmlRootName: 'season');
     }
 }

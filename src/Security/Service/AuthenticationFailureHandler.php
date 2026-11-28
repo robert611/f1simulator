@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Security\Service;
 
+use Security\Contract\UserIsBlockedException;
+use Security\Contract\UserIsDeletedException;
+use Security\Contract\UserNotConfirmedException;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\HttpFoundation\RedirectResponse;

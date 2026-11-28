@@ -9,6 +9,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OutgoingApi\Documentation\DriverDocumentation;
 use OutgoingApi\Documentation\FormatNotAcceptableDocumentation;
 use OutgoingApi\Documentation\UnauthorizedDocumentation;
+use OutgoingApi\Resource\DriverResource;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
@@ -65,7 +66,7 @@ final class DriverApiController extends BaseOutgoingApiController
     #[Route('/api/drivers', name: 'api_drivers_list', methods: ['GET'])]
     public function list(): Response
     {
-        $drivers = $this->domainFacade->getAllDrivers();
+        $drivers = array_map(DriverResource::fromDTO(...), $this->domainFacade->getAllDrivers());
 
         return $this->apiResponse($drivers, xmlRootName: 'drivers', xmlItemName: 'driver');
     }
