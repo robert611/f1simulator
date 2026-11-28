@@ -43,4 +43,5 @@ zamiast losowania zawodnika w wybranym zespole
 - Dodano plik AGENTS.md
 - Dodano konfigurację ".gitattributes"
 - Ujednolicono dokumentację swagger dla wszystkich kodów http
+- Dodano endpoint zwracający listę wszystkich zawodników w module OutgoingApi
 
