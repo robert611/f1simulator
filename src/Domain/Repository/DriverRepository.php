@@ -28,8 +28,9 @@ class DriverRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('d')
             ->select('d')
-            ->addSelect('t')
+            ->addSelect('t', 'td')
             ->leftJoin('d.team', 't')
+            ->leftJoin('t.drivers', 'td')
             ->where('d.id IN (:driversIds)')
             ->setParameter('driversIds', $driversIds)
             ->orderBy('d.id', 'ASC')
@@ -44,10 +45,24 @@ class DriverRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('d')
             ->select('d')
-            ->addSelect('t')
+            ->addSelect('t', 'td')
             ->leftJoin('d.team', 't')
+            ->leftJoin('t.drivers', 'td')
             ->orderBy('d.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function getDriverWithTeam(int $driverId): ?Driver
+    {
+        return $this->createQueryBuilder('d')
+            ->select('d')
+            ->addSelect('t', 'td')
+            ->leftJoin('d.team', 't')
+            ->leftJoin('t.drivers', 'td')
+            ->where('d.id = :driverId')
+            ->setParameter('driverId', $driverId)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }
