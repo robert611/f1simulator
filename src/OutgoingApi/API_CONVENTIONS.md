@@ -24,11 +24,12 @@ Format odpowiedzi jest wybierany na podstawie nagłówka **`Accept`** (RFC 9110)
 | Format | Typy w nagłówku `Accept` | `Content-Type` odpowiedzi | `Content-Type` błędu |
 |--------|--------------------------|---------------------------|----------------------|
 | JSON   | `application/json`       | `application/json`        | `application/problem+json` |
-| XML    | `application/xml`, `text/xml` | `application/xml`    | `application/problem+xml` |
+| XML    | `application/xml`, `text/xml` | `application/xml` lub `text/xml; charset=UTF-8` | `application/problem+xml` |
 
 - Brak nagłówka `Accept`, `*/*` lub `application/*` – zwracany jest JSON (format domyślny).
 - Uwzględniane są wagi `q`, np. `Accept: application/json;q=0.5, application/xml` zwróci XML.
 - Przy równych wagach (np. `Accept: application/xml, application/json`) wybierany jest JSON.
+- Odpowiedź XML ma `Content-Type` zgodny z typem dopasowanym w nagłówku `Accept`: `text/xml` (oraz `text/*`) zwraca `text/xml; charset=UTF-8`, pozostałe przypadki `application/xml`.
 - Jeżeli żaden z obsługiwanych formatów nie jest akceptowany przez klienta, API zwraca **406 Not Acceptable** (`application/problem+json`):
 
 ```json

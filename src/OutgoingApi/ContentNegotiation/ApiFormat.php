@@ -19,7 +19,7 @@ enum ApiFormat: string
     }
 
     /**
-     * The first media type is the one sent in the "Content-Type" response header.
+     * The first media type is preferred when the client accepts several of them with equal quality.
      *
      * @return non-empty-list<string>
      */
