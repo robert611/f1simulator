@@ -48,3 +48,4 @@ zamiast losowania zawodnika w wybranym zespole
 - Dodano moduł OutgoingApi do konfiguracji deptrac
 - Naprawiono brak konfiguracji deptrac dla modułu Account
 - Wyeliminowano problem n+1 przy zapytaniach do pobierania kierowców i zespołów
+- Dodano moduły Admin, Elastic i DataFixtures do konfiguracji deptrac
