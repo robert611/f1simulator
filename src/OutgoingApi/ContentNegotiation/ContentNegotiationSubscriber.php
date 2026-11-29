@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final readonly class ContentNegotiationSubscriber implements EventSubscriberInterface
 {
     public const string ROUTE_ATTRIBUTE = '_outgoing_api';
+    public const string MIME_TYPE_ATTRIBUTE = '_outgoing_api_mime_type';
 
     public function __construct(
         private ContentNegotiator $contentNegotiator,
@@ -46,7 +47,8 @@ final readonly class ContentNegotiationSubscriber implements EventSubscriberInte
             return;
         }
 
-        $request->setRequestFormat($format->value);
+        $request->setRequestFormat($format->format->value);
+        $request->attributes->set(self::MIME_TYPE_ATTRIBUTE, $format->mimeType);
     }
 
     public function onKernelResponse(ResponseEvent $event): void

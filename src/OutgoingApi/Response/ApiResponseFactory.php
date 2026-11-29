@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OutgoingApi\Response;
 
 use OutgoingApi\ContentNegotiation\ApiFormat;
+use OutgoingApi\ContentNegotiation\ContentNegotiationSubscriber;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,7 +36,7 @@ final readonly class ApiResponseFactory
             ApiFormat::Xml => new Response(
                 $this->xmlEncoder->encode($data, $xmlRootName, $xmlItemName),
                 $status,
-                ['Content-Type' => $format->mimeTypes()[0]],
+                ['Content-Type' => $this->negotiatedMimeType($format)],
             ),
         };
     }
@@ -56,6 +57,17 @@ final readonly class ApiResponseFactory
                 ['Content-Type' => $format->problemMimeType()],
             ),
         };
+    }
+
+    /**
+     * Answers with the media type the client asked for, e.g. "text/xml" rather than "application/xml".
+     */
+    private function negotiatedMimeType(ApiFormat $format): string
+    {
+        $request = $this->requestStack->getCurrentRequest();
+
+        return $request?->attributes->get(ContentNegotiationSubscriber::MIME_TYPE_ATTRIBUTE)
+            ?? $format->mimeTypes()[0];
     }
 
     private function negotiatedFormat(): ApiFormat

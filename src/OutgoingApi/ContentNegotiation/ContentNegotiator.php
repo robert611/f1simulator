@@ -12,13 +12,13 @@ use Symfony\Component\HttpFoundation\AcceptHeader;
 final readonly class ContentNegotiator
 {
     /**
-     * @return ApiFormat|null null when none of the supported formats is acceptable for the client
+     * @return NegotiatedFormat|null null when none of the supported formats is acceptable for the client
      */
-    public function negotiate(?string $acceptHeader): ?ApiFormat
+    public function negotiate(?string $acceptHeader): ?NegotiatedFormat
     {
         // No "Accept" header means the client accepts any media type
         if (null === $acceptHeader || '' === trim($acceptHeader)) {
-            return ApiFormat::default();
+            return new NegotiatedFormat(ApiFormat::default(), ApiFormat::default()->mimeTypes()[0]);
         }
 
         $accept = AcceptHeader::fromString($acceptHeader);
@@ -35,7 +35,7 @@ final readonly class ContentNegotiator
                 // Strict comparison keeps the server preference (case order) on equal quality.
                 // Quality 0 means "not acceptable", so such a format is never picked.
                 if ($quality > $bestQuality) {
-                    $bestFormat = $format;
+                    $bestFormat = new NegotiatedFormat($format, $mimeType);
                     $bestQuality = $quality;
                 }
             }
