@@ -7,8 +7,8 @@ namespace OutgoingApi\Controller;
 use Domain\DomainFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OutgoingApi\Documentation\DriverDocumentation;
-use OutgoingApi\Documentation\FormatNotAcceptableDocumentation;
-use OutgoingApi\Documentation\UnauthorizedDocumentation;
+use OutgoingApi\Documentation\NotAcceptableResponse;
+use OutgoingApi\Documentation\UnauthorizedResponse;
 use OutgoingApi\Resource\DriverResource;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -47,22 +47,8 @@ final class DriverApiController extends BaseOutgoingApiController
             ),
         ],
     )]
-    #[OA\Response(
-        response: 401,
-        description: 'Authentication failed.',
-        content: new OA\MediaType(
-            mediaType: 'application/problem+json',
-            schema: new OA\Schema(ref: new Model(type: UnauthorizedDocumentation::class))
-        ),
-    )]
-    #[OA\Response(
-        response: 406,
-        description: 'None of the supported formats is acceptable.',
-        content: new OA\MediaType(
-            mediaType: 'application/problem+json',
-            schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
-        ),
-    )]
+    #[UnauthorizedResponse]
+    #[NotAcceptableResponse]
     #[Route('/api/drivers', name: 'api_drivers_list', methods: ['GET'])]
     public function list(): Response
     {

@@ -6,9 +6,9 @@ namespace OutgoingApi\Controller;
 
 use Computer\ComputerFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
-use OutgoingApi\Documentation\FormatNotAcceptableDocumentation;
+use OutgoingApi\Documentation\NotAcceptableResponse;
 use OutgoingApi\Documentation\SeasonDocumentation;
-use OutgoingApi\Documentation\UnauthorizedDocumentation;
+use OutgoingApi\Documentation\UnauthorizedResponse;
 use OutgoingApi\Resource\SeasonResource;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -47,22 +47,8 @@ final class SeasonApiController extends BaseOutgoingApiController
             ),
         ],
     )]
-    #[OA\Response(
-        response: 401,
-        description: 'Authentication failed.',
-        content: new OA\MediaType(
-            mediaType: 'application/problem+json',
-            schema: new OA\Schema(ref: new Model(type: UnauthorizedDocumentation::class))
-        ),
-    )]
-    #[OA\Response(
-        response: 406,
-        description: 'None of the supported formats is acceptable.',
-        content: new OA\MediaType(
-            mediaType: 'application/problem+json',
-            schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
-        ),
-    )]
+    #[UnauthorizedResponse]
+    #[NotAcceptableResponse]
     #[Route('/api/seasons', name: 'api_seasons_list', methods: ['GET'])]
     public function list(): Response
     {
@@ -87,14 +73,7 @@ final class SeasonApiController extends BaseOutgoingApiController
             ),
         ],
     )]
-    #[OA\Response(
-        response: 401,
-        description: 'Authentication failed.',
-        content: new OA\MediaType(
-            mediaType: 'application/problem+json',
-            schema: new OA\Schema(ref: new Model(type: UnauthorizedDocumentation::class))
-        ),
-    )]
+    #[UnauthorizedResponse]
     #[OA\Response(
         response: 404,
         description: 'Resource not found.',
@@ -143,14 +122,7 @@ final class SeasonApiController extends BaseOutgoingApiController
             ),
         ],
     )]
-    #[OA\Response(
-        response: 406,
-        description: 'None of the supported formats is acceptable.',
-        content: new OA\MediaType(
-            mediaType: 'application/problem+json',
-            schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
-        ),
-    )]
+    #[NotAcceptableResponse]
     #[Route('/api/seasons/{id}', name: 'api_seasons_get', methods: ['GET'])]
     public function get(int $id): Response
     {
