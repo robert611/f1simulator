@@ -4,6 +4,18 @@ deptrac:
     exclude_files:
         - '#.*test.*#'
     layers:
+        - name: Admin
+          collectors:
+              - { type: class, value: ^Admin\\.* }
+
+        - name: DataFixtures
+          collectors:
+              - { type: class, value: ^DataFixtures\\.* }
+
+        - name: Elastic
+          collectors:
+              - { type: class, value: ^Elastic\\.* }
+
         - name: Account
           collectors:
               - { type: class, value: ^Account\\.* }
@@ -86,6 +98,26 @@ deptrac:
 
 
     ruleset:
+        Admin:
+            - Computer_Allowed
+            - Domain_Allowed
+            - Multiplayer_Allowed
+            - Security_Allowed
+            - Shared
+
+        DataFixtures:
+            - Computer
+            - Computer_Allowed
+            - Domain
+            - Domain_Allowed
+            - Multiplayer
+            - Multiplayer_Allowed
+            - Security
+            - Security_Allowed
+
+        Elastic:
+            - Shared
+
         Account:
             - Computer_Allowed
             - Domain_Allowed
