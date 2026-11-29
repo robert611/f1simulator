@@ -47,4 +47,4 @@ zamiast losowania zawodnika w wybranym zespole
 - Przeniesiono reprezentację JSON/XML zasobów API do modułu OutgoingApi
 - Dodano moduł OutgoingApi do konfiguracji deptrac
 - Naprawiono brak konfiguracji deptrac dla modułu Account
-
+- Wyeliminowano problem n+1 przy zapytaniach do pobierania kierowców i zespołów
