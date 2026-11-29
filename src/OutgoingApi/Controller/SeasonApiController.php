@@ -7,6 +7,7 @@ namespace OutgoingApi\Controller;
 use Computer\ComputerFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OutgoingApi\Documentation\NotAcceptableResponse;
+use OutgoingApi\Documentation\NotFoundResponse;
 use OutgoingApi\Documentation\SeasonDocumentation;
 use OutgoingApi\Documentation\UnauthorizedResponse;
 use OutgoingApi\Resource\SeasonResource;
@@ -74,54 +75,7 @@ final class SeasonApiController extends BaseOutgoingApiController
         ],
     )]
     #[UnauthorizedResponse]
-    #[OA\Response(
-        response: 404,
-        description: 'Resource not found.',
-        content: [
-            new OA\MediaType(
-                mediaType: 'application/problem+json',
-                schema: new OA\Schema(
-                    properties: [
-                        new OA\Property(
-                            property: 'title',
-                            type: 'string',
-                            example: 'Season not found',
-                            nullable: false,
-                        ),
-                        new OA\Property(
-                            property: 'status',
-                            type: 'integer',
-                            example: 404,
-                            nullable: false,
-                        ),
-                    ],
-                    type: 'object',
-                ),
-            ),
-            new OA\MediaType(
-                mediaType: 'application/problem+xml',
-                schema: new OA\Schema(
-                    properties: [
-                        new OA\Property(
-                            property: 'title',
-                            type: 'string',
-                            example: 'Season not found',
-                        ),
-                        new OA\Property(
-                            property: 'status',
-                            type: 'integer',
-                            example: 404,
-                        ),
-                    ],
-                    type: 'object',
-                    xml: new OA\Xml(
-                        name: 'problem',
-                        namespace: 'urn:ietf:rfc:7807',
-                    ),
-                ),
-            ),
-        ],
-    )]
+    #[NotFoundResponse(title: 'Season not found')]
     #[NotAcceptableResponse]
     #[Route('/api/seasons/{id}', name: 'api_seasons_get', methods: ['GET'])]
     public function get(int $id): Response

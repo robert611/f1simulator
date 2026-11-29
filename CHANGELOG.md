@@ -50,3 +50,4 @@ zamiast losowania zawodnika w wybranym zespole
 - Wyeliminowano problem n+1 przy zapytaniach do pobierania kierowców i zespołów
 - Dodano moduły Admin, Elastic i DataFixtures do konfiguracji deptrac
 - Odpowiedzi XML API zwracają nagłówek Content-Type zgodny z negocjowanym typem (text/xml lub application/xml)
+- Dodano endpoint zwracający pojedynczego zawodnika w module OutgoingApi
