@@ -16,4 +16,6 @@ interface SecurityFacadeInterface
     public function getUserById(int $id): ?UserDTO;
 
     public function updateUser(int $id, bool $isVerified, bool $isBlocked): void;
+
+    public function isEmailTaken(string $email): bool;
 }

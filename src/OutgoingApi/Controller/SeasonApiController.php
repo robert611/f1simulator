@@ -6,8 +6,11 @@ namespace OutgoingApi\Controller;
 
 use Computer\ComputerFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
-use OutgoingApi\Documentation\FormatNotAcceptableDocumentation;
+use OutgoingApi\Documentation\NotAcceptableResponse;
+use OutgoingApi\Documentation\NotFoundResponse;
 use OutgoingApi\Documentation\SeasonDocumentation;
+use OutgoingApi\Documentation\UnauthorizedResponse;
+use OutgoingApi\Resource\SeasonResource;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
@@ -45,22 +48,13 @@ final class SeasonApiController extends BaseOutgoingApiController
             ),
         ],
     )]
-    #[OA\Response(
-        response: 401,
-        description: 'Authentication failed.',
-    )]
-    #[OA\Response(
-        response: 406,
-        description: 'None of the supported formats is acceptable.',
-        content: new OA\MediaType(
-            mediaType: 'application/json',
-            schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
-        ),
-    )]
+    #[UnauthorizedResponse]
+    #[NotAcceptableResponse]
     #[Route('/api/seasons', name: 'api_seasons_list', methods: ['GET'])]
     public function list(): Response
     {
         $seasons = $this->computerFacade->getUserSeasons($this->getUser()->getId());
+        $seasons = array_map(SeasonResource::fromDTO(...), $seasons);
 
         return $this->apiResponse($seasons, xmlRootName: 'seasons', xmlItemName: 'season');
     }
@@ -80,66 +74,9 @@ final class SeasonApiController extends BaseOutgoingApiController
             ),
         ],
     )]
-    #[OA\Response(
-        response: 401,
-        description: 'Authentication failed.',
-    )]
-    #[OA\Response(
-        response: 404,
-        description: 'Resource not found.',
-        content: [
-            new OA\MediaType(
-                mediaType: 'application/json',
-                schema: new OA\Schema(
-                    properties: [
-                        new OA\Property(
-                            property: 'title',
-                            type: 'string',
-                            example: 'Season not found',
-                            nullable: false,
-                        ),
-                        new OA\Property(
-                            property: 'status',
-                            type: 'integer',
-                            example: 404,
-                            nullable: false,
-                        ),
-                    ],
-                    type: 'object',
-                ),
-            ),
-            new OA\MediaType(
-                mediaType: 'application/xml',
-                schema: new OA\Schema(
-                    properties: [
-                        new OA\Property(
-                            property: 'title',
-                            type: 'string',
-                            example: 'Season not found',
-                        ),
-                        new OA\Property(
-                            property: 'status',
-                            type: 'integer',
-                            example: 404,
-                        ),
-                    ],
-                    type: 'object',
-                    xml: new OA\Xml(
-                        name: 'problem',
-                        namespace: 'urn:ietf:rfc:7807',
-                    ),
-                ),
-            ),
-        ],
-    )]
-    #[OA\Response(
-        response: 406,
-        description: 'None of the supported formats is acceptable.',
-        content: new OA\MediaType(
-            mediaType: 'application/json',
-            schema: new OA\Schema(ref: new Model(type: FormatNotAcceptableDocumentation::class))
-        ),
-    )]
+    #[UnauthorizedResponse]
+    #[NotFoundResponse(title: 'Season not found')]
+    #[NotAcceptableResponse]
     #[Route('/api/seasons/{id}', name: 'api_seasons_get', methods: ['GET'])]
     public function get(int $id): Response
     {
@@ -153,6 +90,6 @@ final class SeasonApiController extends BaseOutgoingApiController
             return $this->resourceNotFound('Season not found');
         }
 
-        return $this->apiResponse($season, xmlRootName: 'season');
+        return $this->apiResponse(SeasonResource::fromDTO($season), xmlRootName: 'season');
     }
 }

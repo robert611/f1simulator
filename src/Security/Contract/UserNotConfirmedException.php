@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Security\Service;
+namespace Security\Contract;
 
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 

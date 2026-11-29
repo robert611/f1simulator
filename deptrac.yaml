@@ -4,6 +4,22 @@ deptrac:
     exclude_files:
         - '#.*test.*#'
     layers:
+        - name: Admin
+          collectors:
+              - { type: class, value: ^Admin\\.* }
+
+        - name: DataFixtures
+          collectors:
+              - { type: class, value: ^DataFixtures\\.* }
+
+        - name: Elastic
+          collectors:
+              - { type: class, value: ^Elastic\\.* }
+
+        - name: Account
+          collectors:
+              - { type: class, value: ^Account\\.* }
+
         - name: Computer
           collectors:
               - type: bool
@@ -50,6 +66,18 @@ deptrac:
           collectors:
               - { type: class, value: ^Multiplayer\\Contract\\.* }
 
+        - name: OutgoingApi
+          collectors:
+              - type: bool
+                must:
+                    - { type: class, value: ^OutgoingApi\\.* }
+                must_not:
+                    - { type: layer, value: OutgoingApi_Allowed }
+        - name: OutgoingApi_Allowed
+          collectors:
+              - { type: class, value: ^OutgoingApi\\Contract\\.* }
+              - { type: interface, value: ^OutgoingApi\\.* }
+
         - name: Security
           collectors:
               - type: bool
@@ -70,6 +98,34 @@ deptrac:
 
 
     ruleset:
+        Admin:
+            - Computer_Allowed
+            - Domain_Allowed
+            - Multiplayer_Allowed
+            - Security_Allowed
+            - Shared
+
+        DataFixtures:
+            - Computer
+            - Computer_Allowed
+            - Domain
+            - Domain_Allowed
+            - Multiplayer
+            - Multiplayer_Allowed
+            - Security
+            - Security_Allowed
+
+        Elastic:
+            - Shared
+
+        Account:
+            - Computer_Allowed
+            - Domain_Allowed
+            - Mailer_Allowed
+            - OutgoingApi_Allowed
+            - Security_Allowed
+            - Shared
+
         Computer:
             - Computer_Allowed
             - Domain_Allowed
@@ -99,6 +155,16 @@ deptrac:
             - Shared
         Multiplayer_Allowed:
             - Multiplayer
+
+        OutgoingApi:
+            - Computer_Allowed
+            - Domain_Allowed
+            - OutgoingApi_Allowed
+            - Security_Allowed
+            - Shared
+        OutgoingApi_Allowed:
+            - OutgoingApi
+            - Security_Allowed
 
         Security:
             - Mailer_Allowed

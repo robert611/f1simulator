@@ -49,4 +49,9 @@ final readonly class SecurityFacade implements SecurityFacadeInterface
         $user->update($isVerified, $isBlocked);
         $this->entityManager->flush();
     }
+
+    public function isEmailTaken(string $email): bool
+    {
+        return $this->userRepository->count(['email' => $email]) > 0;
+    }
 }

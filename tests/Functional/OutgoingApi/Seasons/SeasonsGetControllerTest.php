@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Functional\OutgoingApi\Seasons;
 
-use OutgoingApi\Contract\OutgoingApiDateTimeSerializer;
+use OutgoingApi\Resource\OutgoingApiDateTimeSerializer;
 use PHPUnit\Framework\Attributes\Test;
 use Shared\Service\TokenGenerator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -132,6 +132,7 @@ final class SeasonsGetControllerTest extends WebTestCase
 
         // then
         self::assertEquals(Response::HTTP_NOT_FOUND, $this->client->getResponse()->getStatusCode());
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
 
         // and then
         $responseContent = $this->client->getResponse()->getContent();

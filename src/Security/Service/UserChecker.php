@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Security\Service;
 
+use Security\Contract\UserIsBlockedException;
+use Security\Contract\UserIsDeletedException;
+use Security\Contract\UserNotConfirmedException;
 use Security\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;

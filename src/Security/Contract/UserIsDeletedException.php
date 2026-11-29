@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Security\Service;
+namespace Security\Contract;
 
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 
-final class UserIsBlockedException extends CustomUserMessageAccountStatusException
+final class UserIsDeletedException extends CustomUserMessageAccountStatusException
 {
     public function __construct(string $message)
     {

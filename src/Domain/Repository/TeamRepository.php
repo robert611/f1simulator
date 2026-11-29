@@ -29,7 +29,9 @@ class TeamRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('t')
             ->select('t')
+            ->addSelect('td')
             ->innerJoin(Driver::class, 'd', 'WITH', 'd.team = t.id')
+            ->leftJoin('t.drivers', 'td')
             ->where('d.id in (:driversIds)')
             ->setParameter('driversIds', $driversIds)
             ->orderBy('t.id', 'ASC')
@@ -49,5 +51,17 @@ class TeamRepository extends ServiceEntityRepository
             ->orderBy('t.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function getTeamWithDrivers(int $teamId): ?Team
+    {
+        return $this->createQueryBuilder('t')
+            ->select('t')
+            ->addSelect('d')
+            ->leftJoin('t.drivers', 'd')
+            ->where('t.id = :teamId')
+            ->setParameter('teamId', $teamId)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

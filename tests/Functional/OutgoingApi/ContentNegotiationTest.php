@@ -67,6 +67,43 @@ final class ContentNegotiationTest extends WebTestCase
     }
 
     #[Test]
+    public function it_returns_text_xml_when_text_xml_is_accepted(): void
+    {
+        // given
+        $plainToken = TokenGenerator::bin2hex(32);
+        $this->fixtures->anApiToken($this->fixtures->aUser(), $plainToken);
+
+        // when
+        $this->client->request(method: 'GET', uri: '/api/seasons', server: [
+            'HTTP_AUTHORIZATION' => "Bearer $plainToken",
+            'HTTP_ACCEPT' => 'text/xml',
+        ]);
+
+        // then
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'text/xml; charset=UTF-8');
+        self::assertSame('xml', $this->client->getRequest()->getRequestFormat());
+    }
+
+    #[Test]
+    public function it_returns_text_xml_when_any_text_type_is_accepted(): void
+    {
+        // given
+        $plainToken = TokenGenerator::bin2hex(32);
+        $this->fixtures->anApiToken($this->fixtures->aUser(), $plainToken);
+
+        // when
+        $this->client->request(method: 'GET', uri: '/api/seasons', server: [
+            'HTTP_AUTHORIZATION' => "Bearer $plainToken",
+            'HTTP_ACCEPT' => 'text/*',
+        ]);
+
+        // then
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'text/xml; charset=UTF-8');
+    }
+
+    #[Test]
     public function it_returns_406_when_no_supported_format_is_accepted(): void
     {
         // given

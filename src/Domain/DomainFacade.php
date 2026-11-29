@@ -34,7 +34,7 @@ readonly class DomainFacade implements DomainFacadeInterface
 
     public function getTeamById(int $teamId): ?TeamDTO
     {
-        $team = $this->teamRepository->find($teamId);
+        $team = $this->teamRepository->getTeamWithDrivers($teamId);
 
         if (null === $team) {
             return null;
@@ -60,7 +60,7 @@ readonly class DomainFacade implements DomainFacadeInterface
      */
     public function getDriverById(int $driverId): ?DriverDTO
     {
-        $driver = $this->driverRepository->find($driverId);
+        $driver = $this->driverRepository->getDriverWithTeam($driverId);
 
         if (null === $driver) {
             return null;

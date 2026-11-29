@@ -37,3 +37,17 @@ zamiast losowania zawodnika w wybranym zespole
 
 ## 1.0.7 (2026-11-24 21:30)
 - Dodano moduł OutgoingApi
+
+## 1.0.8 (2026-11-29 20:53)
+- Update wersji php z 8.4.9 do 8.5.13
+- Dodano plik AGENTS.md
+- Dodano konfigurację ".gitattributes"
+- Ujednolicono dokumentację swagger dla wszystkich kodów http
+- Dodano endpoint zwracający listę wszystkich zawodników w module OutgoingApi
+- Przeniesiono reprezentację JSON/XML zasobów API do modułu OutgoingApi
+- Dodano moduł OutgoingApi do konfiguracji deptrac
+- Naprawiono brak konfiguracji deptrac dla modułu Account
+- Wyeliminowano problem n+1 przy zapytaniach do pobierania kierowców i zespołów
+- Dodano moduły Admin, Elastic i DataFixtures do konfiguracji deptrac
+- Odpowiedzi XML API zwracają nagłówek Content-Type zgodny z negocjowanym typem (text/xml lub application/xml)
+- Dodano endpoint zwracający pojedynczego zawodnika w module OutgoingApi

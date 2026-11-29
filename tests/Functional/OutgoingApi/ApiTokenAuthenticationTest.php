@@ -29,9 +29,7 @@ final class ApiTokenAuthenticationTest extends WebTestCase
         $this->client->request($method, $url);
 
         // then
-        self::assertResponseStatusCodeSame(401);
-        self::assertResponseHeaderSame('WWW-Authenticate', 'Bearer');
-        self::assertResponseHeaderSame('Content-Type', 'application/json');
+        $this->assertUnauthorized('Bearer', 'Provide an API token in the "Authorization: Bearer" header.');
     }
 
     #[Test]
@@ -48,7 +46,7 @@ final class ApiTokenAuthenticationTest extends WebTestCase
         ]);
 
         // then
-        self::assertResponseStatusCodeSame(401);
+        $this->assertUnauthorized('Bearer error="invalid_token"', 'The provided API token is invalid.');
     }
 
     #[Test]
@@ -70,6 +68,26 @@ final class ApiTokenAuthenticationTest extends WebTestCase
 
     #[Test]
     #[DataProvider('provideUrls')]
+    public function unverified_user_token_is_rejected(string $method, string $url): void
+    {
+        // given
+        $user = $this->fixtures->anUnverifiedUser();
+        $this->fixtures->anApiToken($user, str_repeat('a', 64));
+
+        // when
+        $this->client->request($method, $url, server: [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . str_repeat('a', 64),
+        ]);
+
+        // then
+        $this->assertUnauthorized(
+            'Bearer error="invalid_token"',
+            'The account that owns this API token is not verified.',
+        );
+    }
+
+    #[Test]
+    #[DataProvider('provideUrls')]
     public function blocked_user_token_is_rejected(string $method, string $url): void
     {
         // given
@@ -82,7 +100,7 @@ final class ApiTokenAuthenticationTest extends WebTestCase
         ]);
 
         // then
-        self::assertResponseStatusCodeSame(401);
+        $this->assertUnauthorized('Bearer error="invalid_token"', 'The account that owns this API token is blocked.');
     }
 
     #[Test]
@@ -99,7 +117,7 @@ final class ApiTokenAuthenticationTest extends WebTestCase
         ]);
 
         // then
-        self::assertResponseStatusCodeSame(401);
+        $this->assertUnauthorized('Bearer error="invalid_token"', 'The account that owns this API token is deleted.');
     }
 
     #[Test]
@@ -112,11 +130,24 @@ final class ApiTokenAuthenticationTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    private function assertUnauthorized(string $wwwAuthenticate, string $detail): void
+    {
+        self::assertResponseStatusCodeSame(401);
+        self::assertResponseHeaderSame('WWW-Authenticate', $wwwAuthenticate);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        self::assertSame(
+            ['title' => 'Authentication required.', 'status' => 401, 'detail' => $detail],
+            json_decode((string) $this->client->getResponse()->getContent(), true),
+        );
+    }
+
     public static function provideUrls(): array
     {
         return [
             ['GET', '/api/seasons'],
             ['GET', '/api/seasons/1000'],
+            ['GET', '/api/drivers'],
+            ['GET', '/api/drivers/1000'],
         ];
     }
 }
