@@ -27,8 +27,8 @@ readonly class MailerElasticLogger
     {
         $this->mailerElasticLogger->error('Mail error', [
             'status' => 'error',
-            'to' => $to,
-            'recipients' => $subject,
+            'recipients' => $to,
+            'subject' => $subject,
             'error' => $error,
         ]);
     }
