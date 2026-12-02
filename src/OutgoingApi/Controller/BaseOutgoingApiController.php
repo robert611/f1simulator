@@ -10,6 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class BaseOutgoingApiController extends BaseController
 {
+    // Positive int of max 18 digits, so it always fits PHP_INT_MAX (19 digits) and never fails the "int $id" argument
+    public const string ID_REQUIREMENT = '[1-9][0-9]{0,17}';
+
     public static function getSubscribedServices(): array
     {
         return [

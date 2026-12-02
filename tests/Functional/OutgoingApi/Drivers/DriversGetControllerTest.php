@@ -119,4 +119,88 @@ final class DriversGetControllerTest extends WebTestCase
             json_decode($this->client->getResponse()->getContent(), true),
         );
     }
+
+    #[Test]
+    public function non_numeric_driver_id_will_return_404(): void
+    {
+        // given
+        $plainToken = TokenGenerator::bin2hex(32);
+        $this->fixtures->anApiToken($this->fixtures->aUser(), $plainToken);
+
+        // when
+        $this->client->request(method: 'GET', uri: '/api/drivers/abc', server: [
+            'HTTP_AUTHORIZATION' => "Bearer $plainToken",
+            'HTTP_ACCEPT' => 'application/json',
+        ]);
+
+        // then
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+
+        // and then
+        self::assertEquals(
+            [
+                'title' => 'Not Found',
+                'status' => Response::HTTP_NOT_FOUND,
+            ],
+            json_decode($this->client->getResponse()->getContent(), true),
+        );
+    }
+
+    #[Test]
+    public function non_numeric_driver_id_will_return_404_as_xml(): void
+    {
+        // given
+        $plainToken = TokenGenerator::bin2hex(32);
+        $this->fixtures->anApiToken($this->fixtures->aUser(), $plainToken);
+
+        // when
+        $this->client->request(method: 'GET', uri: '/api/drivers/1.5', server: [
+            'HTTP_AUTHORIZATION' => "Bearer $plainToken",
+            'HTTP_ACCEPT' => 'application/xml',
+        ]);
+
+        // then
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+xml');
+
+        // and then
+        self::assertXmlStringEqualsXmlString(
+            <<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <problem xmlns="urn:ietf:rfc:7807">
+                <title>Not Found</title>
+                <status>404</status>
+            </problem>
+            XML,
+            $this->client->getResponse()->getContent(),
+        );
+    }
+
+    #[Test]
+    public function driver_id_exceeding_integer_range_will_return_404(): void
+    {
+        // given
+        $plainToken = TokenGenerator::bin2hex(32);
+        $this->fixtures->anApiToken($this->fixtures->aUser(), $plainToken);
+
+        // when
+        $this->client->request(method: 'GET', uri: '/api/drivers/99999999999999999999', server: [
+            'HTTP_AUTHORIZATION' => "Bearer $plainToken",
+            'HTTP_ACCEPT' => 'application/json',
+        ]);
+
+        // then
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+
+        // and then
+        self::assertEquals(
+            [
+                'title' => 'Not Found',
+                'status' => Response::HTTP_NOT_FOUND,
+            ],
+            json_decode($this->client->getResponse()->getContent(), true),
+        );
+    }
 }

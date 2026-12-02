@@ -182,4 +182,31 @@ final class SeasonsGetControllerTest extends WebTestCase
             json_decode($responseContent, true),
         );
     }
+
+    #[Test]
+    public function non_numeric_season_id_will_return_404(): void
+    {
+        // given
+        $plainToken = TokenGenerator::bin2hex(32);
+        $this->fixtures->anApiToken($this->fixtures->aUser(), $plainToken);
+
+        // when
+        $this->client->request(method: 'GET', uri: '/api/seasons/abc', server: [
+            'HTTP_AUTHORIZATION' => "Bearer $plainToken",
+            'HTTP_ACCEPT' => 'application/json',
+        ]);
+
+        // then
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+
+        // and then
+        self::assertEquals(
+            [
+                'title' => 'Not Found',
+                'status' => Response::HTTP_NOT_FOUND,
+            ],
+            json_decode($this->client->getResponse()->getContent(), true),
+        );
+    }
 }
