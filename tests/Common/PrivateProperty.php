@@ -16,7 +16,6 @@ class PrivateProperty
 
         try {
             $property = $reflection->getProperty($propertyName);
-            $property->setAccessible(true);
             $property->setValue($object, $value);
         } catch (Exception | Error) {
             // Do nothing
