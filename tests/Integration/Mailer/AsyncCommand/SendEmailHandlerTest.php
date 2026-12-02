@@ -12,10 +12,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Tests\Common\Double\FakeFailingMailerTransport;
-use Twig\Error\LoaderError;
-use Twig\Error\RuntimeError;
-use Twig\Error\SyntaxError;
 use Symfony\Component\Mime\Email;
 
 final class SendEmailHandlerTest extends KernelTestCase
@@ -28,10 +26,7 @@ final class SendEmailHandlerTest extends KernelTestCase
     }
 
     /**
-     * @throws SyntaxError
      * @throws TransportExceptionInterface
-     * @throws RuntimeError
-     * @throws LoaderError
      */
     #[Test]
     public function email_is_sent(): void
@@ -61,13 +56,8 @@ final class SendEmailHandlerTest extends KernelTestCase
         self::assertStringContainsString('John', $email->getTextBody());
     }
 
-    /**
-     * @throws SyntaxError
-     * @throws RuntimeError
-     * @throws LoaderError
-     */
     #[Test]
-    public function error_while_sending_email_will_be_logged(): void
+    public function error_while_sending_email_will_be_logged_and_rethrown_for_retry(): void
     {
         // given
         $command = new SendEmail(
@@ -101,7 +91,32 @@ final class SendEmailHandlerTest extends KernelTestCase
         // and given
         $sendEmailHandler = self::getContainer()->get(SendEmailHandler::class);
 
+        // then
+        $this->expectException(TransportExceptionInterface::class);
+
         // when
         $sendEmailHandler->__invoke($command);
+    }
+
+    /**
+     * @throws TransportExceptionInterface
+     */
+    #[Test]
+    public function email_that_cannot_be_rendered_will_not_be_retried(): void
+    {
+        // given
+        $command = new SendEmail(
+            ['test@example.com'],
+            'Welcome!',
+            '@mailer/not_existing_template.html.twig',
+            '@mailer/not_existing_template.txt.twig',
+            [],
+        );
+
+        // then
+        $this->expectException(UnrecoverableMessageHandlingException::class);
+
+        // when
+        $this->sendEmailHandler->__invoke($command);
     }
 }

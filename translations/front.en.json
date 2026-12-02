@@ -24,6 +24,7 @@
         "password": "Password",
         "password_placeholder": "Enter your password",
         "remember_me": "Remember me",
+        "forgot_password": "Forgot your password?",
         "submit": "Log in",
         "no_account": "Don't have an account?",
         "register": "Register"
@@ -61,6 +62,27 @@
         "check_your_email_inbox": "Check your email inbox for verification link",
         "description": "If you can't find an email or your verification link expired, please click the link below to resend a verification email.",
         "resend_button": "Resend verification email"
+    },
+    "reset_password": {
+        "mail_subject": "Reset your password",
+        "back_to_login": "Back to login",
+        "request": {
+            "title": "Reset password",
+            "header": "Forgot your password?",
+            "subtitle": "Enter your account's email address and we will send you a link to set a new password",
+            "submit": "Send link",
+            "email_sent": "If an account with this email exists, we have sent a password reset link to it. The link is valid for one hour."
+        },
+        "reset": {
+            "title": "Set a new password",
+            "header": "Set a new password",
+            "subtitle": "Enter a new password for your account",
+            "new_password": "New password",
+            "new_password_placeholder": "Enter a new password",
+            "submit": "Save new password",
+            "invalid_link": "The password reset link is invalid or has expired.",
+            "password_changed": "Your password has been changed, you can log in now."
+        }
     },
     "homepage": {
         "header": "#F1Simulator is a website that lets you simulate a Formula 1 season",

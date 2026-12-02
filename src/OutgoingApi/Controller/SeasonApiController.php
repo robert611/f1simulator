@@ -6,6 +6,7 @@ namespace OutgoingApi\Controller;
 
 use Computer\ComputerFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
+use OutgoingApi\Documentation\IdPathParameter;
 use OutgoingApi\Documentation\NotAcceptableResponse;
 use OutgoingApi\Documentation\NotFoundResponse;
 use OutgoingApi\Documentation\SeasonDocumentation;
@@ -75,9 +76,15 @@ final class SeasonApiController extends BaseOutgoingApiController
         ],
     )]
     #[UnauthorizedResponse]
+    #[IdPathParameter]
     #[NotFoundResponse(title: 'Season not found')]
     #[NotAcceptableResponse]
-    #[Route('/api/seasons/{id}', name: 'api_seasons_get', methods: ['GET'])]
+    #[Route(
+        '/api/seasons/{id}',
+        name: 'api_seasons_get',
+        requirements: ['id' => self::ID_REQUIREMENT],
+        methods: ['GET'],
+    )]
     public function get(int $id): Response
     {
         $season = $this->computerFacade->getSingleUserSeason($id);

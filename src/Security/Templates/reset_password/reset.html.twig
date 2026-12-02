@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'front' %}
+
+{% block title %}F1Simulator - {{ 'reset_password.reset.title'|trans }}{% endblock %}
+
+{% block importmap %}
+    {{ parent() }}
+    {{ importmap('auth') }}
+{% endblock %}
+
+{% block body %}
+    <div class="auth-container">
+        <div class="container">
+            <div class="row justify-content-center align-items-center">
+                <div class="col-lg-6 col-md-8 col-sm-10">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <h1 class="auth-title">
+                                <i class="fas fa-key"></i> {{ 'reset_password.reset.header'|trans }}
+                            </h1>
+                            <p class="auth-subtitle">{{ 'reset_password.reset.subtitle'|trans }}</p>
+                        </div>
+
+                        <div class="auth-form-container">
+                            {{ form_start(form) }}
+                                <div class="auth-form-group">
+                                    <label class="auth-form-label" for="{{ form.plainPassword.first.vars.id }}">
+                                        <i class="fas fa-lock"></i> {{ 'reset_password.reset.new_password'|trans }}
+                                    </label>
+                                    <div class="input-group password-group">
+                                        {{ form_widget(form.plainPassword.first, {
+                                            'attr': {
+                                                'class': 'auth-form-control form-control password-input',
+                                                'placeholder': 'reset_password.reset.new_password_placeholder'|trans,
+                                            }
+                                        }) }}
+                                        <span class="input-group-text toggle-password">
+                                            <i class="fas fa-eye"></i>
+                                        </span>
+                                    </div>
+                                    <div class="form-text">
+                                        <small class="text-muted">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            {{ 'register.password_info'|trans }}
+                                        </small>
+                                    </div>
+                                    <div class="auth-form-error text-sm mt-2">
+                                        {{ form_errors(form.plainPassword.first) }}
+                                    </div>
+                                </div>
+
+                                <div class="auth-form-group">
+                                    <label class="auth-form-label" for="{{ form.plainPassword.second.vars.id }}">
+                                        <i class="fas fa-lock"></i> {{ 'register.repeat_password'|trans }}
+                                    </label>
+                                    <div class="input-group password-group">
+                                        {{ form_widget(form.plainPassword.second, {
+                                            'attr': {
+                                                'class': 'auth-form-control form-control password-input',
+                                                'placeholder': 'register.repeat_password_placeholder'|trans,
+                                            }
+                                        }) }}
+                                        <span class="input-group-text toggle-password">
+                                            <i class="fas fa-eye"></i>
+                                        </span>
+                                    </div>
+                                    <div class="auth-form-error text-sm mt-2">
+                                        {{ form_errors(form.plainPassword.second) }}
+                                    </div>
+                                    {% if form_errors(form.plainPassword) %}
+                                        <div class="auth-form-error text-sm mt-2">
+                                            {{ form_errors(form.plainPassword) }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <button type="submit" class="btn auth-btn">
+                                    <i class="fas fa-save"></i> {{ 'reset_password.reset.submit'|trans }}
+                                </button>
+                            {{ form_end(form) }}
+
+                            <div class="login-link">
+                                <p>
+                                    <a href="{{ path('app_login') }}">{{ 'reset_password.back_to_login'|trans }}</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/app/TogglePassword.js') }}"></script>
+{% endblock %}

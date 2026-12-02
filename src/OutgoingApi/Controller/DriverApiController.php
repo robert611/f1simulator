@@ -7,6 +7,7 @@ namespace OutgoingApi\Controller;
 use Domain\DomainFacadeInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OutgoingApi\Documentation\DriverDocumentation;
+use OutgoingApi\Documentation\IdPathParameter;
 use OutgoingApi\Documentation\NotAcceptableResponse;
 use OutgoingApi\Documentation\NotFoundResponse;
 use OutgoingApi\Documentation\UnauthorizedResponse;
@@ -74,9 +75,15 @@ final class DriverApiController extends BaseOutgoingApiController
         ],
     )]
     #[UnauthorizedResponse]
+    #[IdPathParameter]
     #[NotFoundResponse(title: 'Driver not found')]
     #[NotAcceptableResponse]
-    #[Route('/api/drivers/{id}', name: 'api_drivers_get', methods: ['GET'])]
+    #[Route(
+        '/api/drivers/{id}',
+        name: 'api_drivers_get',
+        requirements: ['id' => self::ID_REQUIREMENT],
+        methods: ['GET'],
+    )]
     public function get(int $id): Response
     {
         $driver = $this->domainFacade->getDriverById($id);

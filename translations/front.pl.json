@@ -24,6 +24,7 @@
         "password": "Hasło",
         "password_placeholder": "Wprowadź hasło",
         "remember_me": "Zapamiętaj mnie",
+        "forgot_password": "Nie pamiętasz hasła?",
         "submit": "Zaloguj się",
         "no_account": "Nie masz konta?",
         "register": "Zarejestruj się"
@@ -61,6 +62,27 @@
         "check_your_email_inbox": "Sprawdź swoją skrzynkę pocztową w celu potwierdzenia konta",
         "description": "Jeśli nie możesz znaleźć maila bądź link weryfikacyjny wygasł, kliknij w link poniżej, żeby wysłać nowy email.",
         "resend_button": "Wyślij link weryfikacyjny"
+    },
+    "reset_password": {
+        "mail_subject": "Resetowanie hasła",
+        "back_to_login": "Wróć do logowania",
+        "request": {
+            "title": "Resetowanie hasła",
+            "header": "Nie pamiętasz hasła?",
+            "subtitle": "Podaj adres email swojego konta, a wyślemy Ci link do ustawienia nowego hasła",
+            "submit": "Wyślij link",
+            "email_sent": "Jeśli konto z tym adresem email istnieje, wysłaliśmy na nie link do zresetowania hasła. Link jest ważny przez godzinę."
+        },
+        "reset": {
+            "title": "Ustaw nowe hasło",
+            "header": "Ustaw nowe hasło",
+            "subtitle": "Wprowadź nowe hasło do swojego konta",
+            "new_password": "Nowe hasło",
+            "new_password_placeholder": "Wprowadź nowe hasło",
+            "submit": "Zapisz nowe hasło",
+            "invalid_link": "Link do resetowania hasła jest nieprawidłowy lub wygasł.",
+            "password_changed": "Hasło zostało zmienione, możesz się teraz zalogować."
+        }
     },
     "homepage": {
         "header": "#F1Simulator to strona pozwalająca na symulacje sezonu formuły 1",
