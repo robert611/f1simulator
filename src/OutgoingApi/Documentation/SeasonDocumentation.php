@@ -39,9 +39,9 @@ final class SeasonDocumentation
     #[OA\Property(
         type: 'integer',
         example: 8,
-        nullable: false,
+        nullable: true,
     )]
-    public int $position;
+    public ?int $position;
 
     #[OA\Property(
         type: 'boolean',
