@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'front' %}
+
+{% block title %}F1Simulator - {{ 'reset_password.request.title'|trans }}{% endblock %}
+
+{% block importmap %}
+    {{ parent() }}
+    {{ importmap('auth') }}
+{% endblock %}
+
+{% block body %}
+    <div class="auth-container">
+        <div class="container">
+            <div class="row justify-content-center align-items-center">
+                <div class="col-lg-6 col-md-8 col-sm-10">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <h1 class="auth-title">
+                                <i class="fas fa-key"></i> {{ 'reset_password.request.header'|trans }}
+                            </h1>
+                            <p class="auth-subtitle">{{ 'reset_password.request.subtitle'|trans }}</p>
+                        </div>
+
+                        <div class="auth-form-container">
+                            {{ form_start(form) }}
+                                <div class="auth-form-group">
+                                    <label class="auth-form-label" for="{{ form.email.vars.id }}">
+                                        <i class="fas fa-envelope"></i> {{ 'register.email'|trans }}
+                                    </label>
+                                    {{ form_widget(form.email, {
+                                        'attr': {
+                                            'class': 'auth-form-control',
+                                            'placeholder': 'register.email_placeholder'|trans,
+                                            'autofocus': true,
+                                        }
+                                    }) }}
+                                    <div class="auth-form-error text-sm mt-2">
+                                        {{ form_errors(form.email) }}
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn auth-btn">
+                                    <i class="fas fa-paper-plane"></i> {{ 'reset_password.request.submit'|trans }}
+                                </button>
+                            {{ form_end(form) }}
+
+                            <div class="login-link">
+                                <p>
+                                    <a href="{{ path('app_login') }}">{{ 'reset_password.back_to_login'|trans }}</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
