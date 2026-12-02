@@ -51,3 +51,8 @@ zamiast losowania zawodnika w wybranym zespole
 - Dodano moduły Admin, Elastic i DataFixtures do konfiguracji deptrac
 - Odpowiedzi XML API zwracają nagłówek Content-Type zgodny z negocjowanym typem (text/xml lub application/xml)
 - Dodano endpoint zwracający pojedynczego zawodnika w module OutgoingApi
+
+## 1.0.9 (2026-12-02 17:45)
+- Dodano funkcjonalność przypominania hasła
+- Dodano politykę ponawiania wysyłki maila, jeśli pierwsza próba zawiodła
+- Naprawiono 500 server error, gdy użytkownik API wpisał id w innym formacie niż liczba całkowita
