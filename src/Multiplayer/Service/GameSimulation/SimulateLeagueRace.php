@@ -36,10 +36,8 @@ readonly class SimulateLeagueRace
             ? $this->domainFacade->getNextTrack($lastRace->getTrackId())
             : $this->domainFacade->getFirstTrack();
 
-        $connection = $this->entityManager->getConnection();
-        $connection->beginTransaction();
-
-        try {
+        // All-or-nothing: points must not be saved without the race and players' positions
+        $this->entityManager->wrapInTransaction(function () use ($userSeason, $track): void {
             /* Save race in the database */
             $userSeasonRace = UserSeasonRace::create($track->getId(), $userSeason);
 
@@ -74,12 +72,8 @@ readonly class SimulateLeagueRace
             }
 
             $this->entityManager->flush();
-            $connection->commit();
-        } catch (Throwable $e) {
-            $connection->rollBack();
-            throw $e;
-        }
 
-        $this->leagueClassifications->recalculatePlayersPositions($userSeason);
+            $this->leagueClassifications->recalculatePlayersPositions($userSeason);
+        });
     }
 }
