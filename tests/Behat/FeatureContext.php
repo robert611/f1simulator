@@ -34,13 +34,9 @@ class FeatureContext implements Context
      */
     public function __construct()
     {
-        if (file_exists(__DIR__ . '/../../.env.test')) {
-            new Dotenv()->usePutenv()->load(__DIR__ . '/../../.env.test');
-        }
-
-        if (file_exists(__DIR__ . '/../../.env.test.local')) {
-            new Dotenv()->usePutenv()->load(__DIR__ . '/../../.env.test.local');
-        }
+        // Same as tests/bootstrap.php under PHPUnit: .env, then .env.test and .env.test.local
+        $_SERVER['APP_ENV'] = 'test';
+        new Dotenv()->usePutenv()->bootEnv(__DIR__ . '/../../.env');
 
         // Shared DB connection wrapped in a transaction, same as DAMA's PHPUnit extension does
         StaticDriver::setKeepStaticConnections(true);
