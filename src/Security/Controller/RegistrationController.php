@@ -11,7 +11,6 @@ use Security\Form\RegistrationFormType;
 use Shared\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -56,8 +55,7 @@ class RegistrationController extends BaseController
             $this->entityManager->flush();
 
             // do anything else you need here, like to send an email
-            $session = new Session();
-            $session->getFlashBag()->add('auth_success', 'Rejestracja przebiegła pomyślnie');
+            $this->addFlash('auth_success', 'Rejestracja przebiegła pomyślnie');
 
             $this->eventDispatcher->dispatch(new UserRegisteredEvent($user));
 
