@@ -8,6 +8,8 @@ use Multiplayer\Repository\UserSeasonPlayersRepository;
 use Multiplayer\Repository\UserSeasonQualificationsRepository;
 use Multiplayer\Repository\UserSeasonRaceResultsRepository;
 use Multiplayer\Repository\UserSeasonRepository;
+use Multiplayer\Service\GameSimulation\SimulateLeagueRace;
+use RuntimeException;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -510,5 +512,35 @@ class UserSeasonControllerTest extends WebTestCase
         self::assertResponseRedirects("/player-league/{$userSeason->getId()}/show");
         self::assertEquals(1, $this->userSeasonQualificationsRepository->count());
         self::assertEquals(1, $this->userSeasonRaceResultsRepository->count());
+    }
+
+    #[Test]
+    public function it_shows_error_message_when_race_simulation_fails(): void
+    {
+        // given
+        $user = $this->fixtures->aUser();
+        $this->client->loginUser($user);
+
+        // and given
+        $team = $this->fixtures->aTeam();
+        $driver = $this->fixtures->aDriver("Lewis", "Hamilton", $team, 44);
+        $userSeason = $this->fixtures->aUserSeason("J783NMS092C", 10, $user, "Liga szybkich kierowców", false, false);
+        $this->fixtures->aUserSeasonPlayer($userSeason, $user, $driver);
+        $this->fixtures->aTrack('British Grand Prix', 'Silverstone', 'silverstone.png');
+
+        // and given (simulation fails)
+        $simulateLeagueRace = $this->createStub(SimulateLeagueRace::class);
+        $simulateLeagueRace->method('simulateRace')->willThrowException(new RuntimeException());
+        self::getContainer()->set(SimulateLeagueRace::class, $simulateLeagueRace);
+
+        // when
+        $this->client->request('GET', "/player-league/{$userSeason->getId()}/simulate/race");
+
+        // then
+        self::assertResponseRedirects("/player-league/{$userSeason->getId()}/show");
+
+        // and then
+        $errorFlashBags = $this->client->getRequest()->getSession()->getFlashBag()->get('error');
+        self::assertSame(['Nie udało się rozegrać wyścigu. Spróbuj ponownie.'], $errorFlashBags);
     }
 }

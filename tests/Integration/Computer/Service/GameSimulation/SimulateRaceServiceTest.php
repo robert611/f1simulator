@@ -7,8 +7,13 @@ namespace Tests\Integration\Computer\Service\GameSimulation;
 use Computer\Entity\Race;
 use Computer\Model\GameSimulation\QualificationResult;
 use Computer\Model\GameSimulation\QualificationResultsCollection;
+use Computer\Repository\QualificationRepository;
+use Computer\Repository\RaceRepository;
+use Computer\Repository\RaceResultRepository;
 use Computer\Service\GameSimulation\SimulateRaceService;
+use Computer\Service\SeasonClassifications;
 use Domain\Contract\DTO\DriverDTO;
+use RuntimeException;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Tests\Common\Fixtures;
@@ -312,5 +317,39 @@ class SimulateRaceServiceTest extends KernelTestCase
         self::assertCount(1, $results);
         self::assertArrayHasKey(1, $results);
         self::assertEquals($driver->getId(), $results[1]);
+    }
+
+    #[Test]
+    public function it_saves_nothing_when_simulation_fails_after_race_was_flushed(): void
+    {
+        // given (the last step, after race and results were flushed, fails)
+        $seasonClassifications = $this->createStub(SeasonClassifications::class);
+        $seasonClassifications->method('getDriversClassification')->willThrowException(new RuntimeException());
+
+        // and given (a fresh container, because setUp() already built the real SeasonClassifications)
+        self::ensureKernelShutdown();
+        $container = self::getContainer();
+        $container->set(SeasonClassifications::class, $seasonClassifications);
+        $fixtures = $container->get(Fixtures::class);
+        $service = $container->get(SimulateRaceService::class);
+
+        // and given
+        $user = $fixtures->aCustomUser('user', 'user@example.com');
+        $team = $fixtures->aTeamWithName('Ferrari');
+        $driver = $fixtures->aDriver('Charles', 'Leclerc', $team, 16);
+        $season = $fixtures->aSeason($user, $driver);
+        $fixtures->aTrack('Monaco Grand Prix', 'Monaco', 'monaco.png');
+
+        // when
+        try {
+            $service->simulateRace($season);
+            self::fail('Expected simulation to fail');
+        } catch (RuntimeException) {
+        }
+
+        // then (race, qualifications and results were rolled back)
+        self::assertSame(0, $container->get(RaceRepository::class)->count(['season' => $season->getId()]));
+        self::assertSame(0, $container->get(QualificationRepository::class)->count());
+        self::assertSame(0, $container->get(RaceResultRepository::class)->count());
     }
 }
