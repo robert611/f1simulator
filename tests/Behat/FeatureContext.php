@@ -63,7 +63,7 @@ class FeatureContext implements Context
             throw new Exception('Response content is null');
         }
 
-        if (str_contains($text, $this->responseContent)) {
+        if (str_contains($this->responseContent, $text)) {
             throw new Exception("Expected text not found: $text");
         }
     }
