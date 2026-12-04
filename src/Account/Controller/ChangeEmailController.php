@@ -9,11 +9,13 @@ use Account\Form\ChangeEmail\ChangeEmailTypeDTO;
 use Account\Repository\ChangeEmailConfirmationTokenRepository;
 use Account\Service\ChangeEmailService;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Shared\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 
 #[Route('/account/change-email')]
 class ChangeEmailController extends BaseController
@@ -23,6 +25,7 @@ class ChangeEmailController extends BaseController
         private readonly ChangeEmailConfirmationTokenRepository $tokenRepository,
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $entityManager,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -74,13 +77,23 @@ class ChangeEmailController extends BaseController
             return $this->redirectToRoute('app_index');
         }
 
-        $changeEmailConfirmationToken->invalidate();
-        $user = $changeEmailConfirmationToken->getUser();
-        $user->setEmail($changeEmailConfirmationToken->getNewEmail());
+        try {
+            // All-or-nothing: the email must not change while other change-email links stay usable
+            $this->entityManager->wrapInTransaction(function () use ($changeEmailConfirmationToken): void {
+                $changeEmailConfirmationToken->invalidate();
+                $user = $changeEmailConfirmationToken->getUser();
+                $user->setEmail($changeEmailConfirmationToken->getNewEmail());
 
-        $this->entityManager->flush();
+                $this->entityManager->flush();
 
-        $this->tokenRepository->invalidateUserTokens($user->getId());
+                $this->tokenRepository->invalidateUserTokens($user->getId());
+            });
+        } catch (Throwable $e) {
+            $this->logger->error('Email change confirmation failed', ['exception' => $e]);
+            $this->addFlash('error', $this->translator->trans('account.email.change_failed', [], 'front'));
+
+            return $this->redirectToRoute('app_index');
+        }
 
         $this->addFlash(
             'success',

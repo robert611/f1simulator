@@ -185,7 +185,8 @@
             "confirmation_mail_subject": "Potwierdź zmianę adresu email",
             "confirmation_mail_sent": "Sprawdź swój obecny adres email w celu potwierdzenia zmiany.",
             "not_existent_confirmation_link": "Link potwierdzający jest nieprawidłowy lub wygasł.",
-            "change_confirmed": "Twój adres email został zmieniony."
+            "change_confirmed": "Twój adres email został zmieniony.",
+            "change_failed": "Nie udało się zmienić adresu email. Spróbuj ponownie."
         },
         "seasons_history": {
             "header": "Historia sezonów",
