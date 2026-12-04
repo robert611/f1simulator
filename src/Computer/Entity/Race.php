@@ -9,8 +9,9 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: RaceRepository::class)]
 #[ORM\Table(name: 'race')]
+#[ORM\Entity(repositoryClass: RaceRepository::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_RACE_SEASON_TRACK', columns: ['season_id', 'track_id'])]
 class Race
 {
     #[ORM\Id]

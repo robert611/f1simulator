@@ -9,8 +9,9 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Multiplayer\Repository\UserSeasonRaceRepository;
 
-#[ORM\Entity(repositoryClass: UserSeasonRaceRepository::class)]
 #[ORM\Table(name: 'user_season_race')]
+#[ORM\Entity(repositoryClass: UserSeasonRaceRepository::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_USER_SEASON_RACE_SEASON_TRACK', columns: ['season_id', 'track_id'])]
 class UserSeasonRace
 {
     #[ORM\Id]

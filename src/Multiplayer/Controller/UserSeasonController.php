@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Multiplayer\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Domain\Contract\DTO\DriverDTO;
 use Domain\Contract\DTO\TrackDTO;
@@ -204,6 +205,9 @@ class UserSeasonController extends BaseController
 
         try {
             $this->simulateLeagueRace->simulateRace($userSeason);
+        } catch (UniqueConstraintViolationException) {
+            // A parallel request (e.g. a double click) already simulated this race
+            // Do nothing
         } catch (Throwable $e) {
             $this->logger->error('League race simulation failed', ['exception' => $e]);
             $this->addFlash('error', 'Nie udało się rozegrać wyścigu. Spróbuj ponownie.');

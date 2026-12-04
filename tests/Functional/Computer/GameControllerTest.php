@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Functional\Computer;
 
+use Doctrine\DBAL\Driver\Exception as DriverException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Tests\Common\Fixtures;
 use Computer\Repository\SeasonRepository;
 use Computer\Service\GameSimulation\SimulateRaceService;
@@ -197,6 +199,34 @@ class GameControllerTest extends WebTestCase
         // and then
         $errorFlashBags = $this->client->getRequest()->getSession()->getFlashBag()->get('error');
         self::assertSame(['Nie udało się rozegrać wyścigu. Spróbuj ponownie.'], $errorFlashBags);
+    }
+
+    #[Test]
+    public function doubleClickOnSimulateRaceShowsNoError(): void
+    {
+        // given
+        $user = $this->fixtures->aUser();
+        $this->client->loginUser($user);
+
+        // and given
+        $team = $this->fixtures->aTeam();
+        $driver = $this->fixtures->aDriver("Robert", "Kubica", $team, 88);
+        $this->fixtures->aSeason($user, $driver);
+        $this->fixtures->aTrack('Monaco Grand Prix', 'Monaco', 'monaco.png');
+
+        // and given (a parallel request already simulated this race)
+        $simulateRaceService = $this->createStub(SimulateRaceService::class);
+        $simulateRaceService->method('simulateRace')->willThrowException(
+            new UniqueConstraintViolationException($this->createStub(DriverException::class), null),
+        );
+        self::getContainer()->set(SimulateRaceService::class, $simulateRaceService);
+
+        // when
+        $this->client->request('POST', '/game/simulate/race');
+
+        // then
+        self::assertResponseRedirects('/home');
+        self::assertSame([], $this->client->getRequest()->getSession()->getFlashBag()->get('error'));
     }
 
     #[DataProvider('provideUrls')]

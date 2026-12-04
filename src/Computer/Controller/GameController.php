@@ -7,6 +7,7 @@ namespace Computer\Controller;
 use Computer\Entity\Season;
 use Computer\Repository\SeasonRepository;
 use Computer\Service\GameSimulation\SimulateRaceService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Domain\DomainFacadeInterface;
 use Psr\Log\LoggerInterface;
@@ -94,6 +95,9 @@ class GameController extends BaseController
 
         try {
             $this->simulateRaceService->simulateRace($season);
+        } catch (UniqueConstraintViolationException) {
+            // A parallel request (e.g. a double click) already simulated this race
+            // Do nothing
         } catch (Throwable $e) {
             $this->logger->error('Race simulation failed', ['exception' => $e]);
             $this->addFlash('error', 'Nie udało się rozegrać wyścigu. Spróbuj ponownie.');
