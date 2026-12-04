@@ -29,8 +29,6 @@ final readonly class UserConfirmationService
     public function sendConfirmationEmail(int $userId): void
     {
         $user = $this->userRepository->find($userId);
-        $this->userConfirmationTokenRepository->invalidateUserTokens($user->getId());
-
         $token = TokenGenerator::bin2hex(24);
 
         $verificationUrl = $this->router->generate(
@@ -45,8 +43,11 @@ final readonly class UserConfirmationService
             new DateTimeImmutable('+1 hour'),
         );
 
-        $this->entityManager->persist($userConfirmationToken);
-        $this->entityManager->flush();
+        // Only the newest link works; if saving it fails, the old links stay usable
+        $this->entityManager->wrapInTransaction(function () use ($user, $userConfirmationToken): void {
+            $this->userConfirmationTokenRepository->invalidateUserTokens($user->getId());
+            $this->entityManager->persist($userConfirmationToken);
+        });
 
         $this->mailerFacade->send(
             new GenericEmail(
