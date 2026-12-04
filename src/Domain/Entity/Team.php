@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Entity;
 
+use DateTimeImmutable;
 use Domain\Repository\TeamRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
@@ -23,6 +25,12 @@ class Team
 
     #[ORM\Column(name: 'picture', type: 'string', length: 64, nullable: false)]
     public string $picture;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    public DateTimeImmutable $createdAt;
+
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    public DateTimeImmutable $updatedAt;
 
     #[ORM\OneToMany(targetEntity: Driver::class, mappedBy: 'team', orphanRemoval: true)]
     public Collection $drivers;
@@ -80,11 +88,23 @@ class Team
         }
     }
 
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
     public static function create(string $name, string $picture): self
     {
         $team = new self();
         $team->name = $name;
         $team->picture = $picture;
+        $team->createdAt = new DateTimeImmutable();
+        $team->updatedAt = new DateTimeImmutable();
 
         return $team;
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Entity;
 
+use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Domain\Repository\DriverRepository;
 
@@ -28,6 +30,12 @@ class Driver
 
     #[ORM\Column(name: 'car_number', type: 'integer', unique: true, nullable: false)]
     public int $carNumber;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    public DateTimeImmutable $createdAt;
+
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    public DateTimeImmutable $updatedAt;
 
     public function getId(): int
     {
@@ -79,6 +87,16 @@ class Driver
         $this->carNumber = $carNumber;
     }
 
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
     public static function create(string $name, string $surname, Team $team, int $carNumber): self
     {
         $driver = new self();
@@ -86,6 +104,8 @@ class Driver
         $driver->surname = $surname;
         $driver->team = $team;
         $driver->carNumber = $carNumber;
+        $driver->createdAt = new DateTimeImmutable();
+        $driver->updatedAt = new DateTimeImmutable();
 
         return $driver;
     }
@@ -96,6 +116,7 @@ class Driver
         $this->surname = $surname;
         $this->team = $team;
         $this->carNumber = $carNumber;
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     /**

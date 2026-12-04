@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Computer\Entity;
 
 use Computer\Repository\RaceRepository;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'race')]
@@ -25,6 +27,12 @@ class Race
     #[ORM\ManyToOne(targetEntity: Season::class, inversedBy: 'races')]
     #[ORM\JoinColumn(name: 'season_id', nullable: false)]
     private Season $season;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private DateTimeImmutable $createdAt;
+
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private DateTimeImmutable $updatedAt;
 
     #[ORM\OneToMany(targetEntity: RaceResult::class, mappedBy: 'race')]
     private Collection $raceResults;
@@ -109,11 +117,23 @@ class Race
         }
     }
 
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
     public static function create(int $trackId, Season $season): self
     {
         $race = new self();
         $race->trackId = $trackId;
         $race->season = $season;
+        $race->createdAt = new DateTimeImmutable();
+        $race->updatedAt = new DateTimeImmutable();
 
         return $race;
     }
