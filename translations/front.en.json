@@ -81,7 +81,8 @@
             "new_password_placeholder": "Enter a new password",
             "submit": "Save new password",
             "invalid_link": "The password reset link is invalid or has expired.",
-            "password_changed": "Your password has been changed, you can log in now."
+            "password_changed": "Your password has been changed, you can log in now.",
+            "failed": "Your password could not be changed. Please try again."
         }
     },
     "homepage": {
@@ -185,7 +186,8 @@
             "confirmation_mail_subject": "Confirm you want to change your email",
             "confirmation_mail_sent": "Check your current inbox to confirm changes.",
             "not_existent_confirmation_link": "Confirmation link is invalid or expired.",
-            "change_confirmed": "Your email has been changed."
+            "change_confirmed": "Your email has been changed.",
+            "change_failed": "Your email could not be changed. Please try again."
         },
         "seasons_history": {
             "header": "Seasons history",

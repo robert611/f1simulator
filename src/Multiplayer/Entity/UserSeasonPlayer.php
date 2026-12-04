@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Multiplayer\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Domain\Contract\Model\DriverPodiumsDictionary;
 use Domain\Contract\Model\DriverPodiumsDTO;
@@ -37,6 +39,12 @@ class UserSeasonPlayer
 
     #[ORM\Column(name: 'position', type: 'integer', nullable: false)]
     private int $position = 0;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private DateTimeImmutable $createdAt;
+
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private DateTimeImmutable $updatedAt;
 
     #[ORM\OneToMany(targetEntity: UserSeasonRaceResult::class, mappedBy: 'player', orphanRemoval: true)]
     private Collection $raceResults;
@@ -131,6 +139,16 @@ class UserSeasonPlayer
         }
     }
 
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
     public static function create(UserSeason $userSeason, User $user, int $driverId): self
     {
         $userSeasonPlayer = new self();
@@ -139,6 +157,8 @@ class UserSeasonPlayer
         $userSeasonPlayer->driverId = $driverId;
         $userSeasonPlayer->points = 0;
         $userSeasonPlayer->position = 0;
+        $userSeasonPlayer->createdAt = new DateTimeImmutable();
+        $userSeasonPlayer->updatedAt = new DateTimeImmutable();
 
         return $userSeasonPlayer;
     }
@@ -146,17 +166,20 @@ class UserSeasonPlayer
     public function addPoints(int $points): void
     {
         $this->points += $points;
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     public function updatePosition(int $position): void
     {
         $this->position = $position;
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     public function assignClassificationProperties(int $points, int $position): void
     {
         $this->points = $points;
         $this->position = $position;
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     public function getDriverPodiumsDTO(): DriverPodiumsDTO

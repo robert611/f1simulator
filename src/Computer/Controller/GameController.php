@@ -7,14 +7,17 @@ namespace Computer\Controller;
 use Computer\Entity\Season;
 use Computer\Repository\SeasonRepository;
 use Computer\Service\GameSimulation\SimulateRaceService;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Domain\DomainFacadeInterface;
+use Psr\Log\LoggerInterface;
 use Shared\Clock\Clock;
 use Shared\Controller\BaseController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\Attribute\Route;
+use Throwable;
 
 class GameController extends BaseController
 {
@@ -24,6 +27,7 @@ class GameController extends BaseController
         private readonly EntityManagerInterface $entityManager,
         private readonly DomainFacadeInterface $domainFacade,
         private readonly Clock $clock,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -89,7 +93,15 @@ class GameController extends BaseController
             return $this->redirectToRoute('app_index');
         }
 
-        $this->simulateRaceService->simulateRace($season);
+        try {
+            $this->simulateRaceService->simulateRace($season);
+        } catch (UniqueConstraintViolationException) {
+            // A parallel request (e.g. a double click) already simulated this race
+            // Do nothing
+        } catch (Throwable $e) {
+            $this->logger->error('Race simulation failed', ['exception' => $e]);
+            $this->addFlash('error', 'Nie udało się rozegrać wyścigu. Spróbuj ponownie.');
+        }
 
         return $this->redirectToRoute('app_index');
     }

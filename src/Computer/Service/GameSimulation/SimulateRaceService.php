@@ -27,48 +27,51 @@ class SimulateRaceService
 
     public function simulateRace(Season $season): void
     {
-        /** @var ?Race $lastRace */
-        $lastRace = $season->getRaces()->last();
+        // All-or-nothing: a failure must not leave a race without results, which would skip a track
+        $this->entityManager->wrapInTransaction(function () use ($season): void {
+            /** @var ?Race $lastRace */
+            $lastRace = $season->getRaces()->last();
 
-        if ($lastRace) {
-            $track = $this->domainFacade->getNextTrack($lastRace->getTrackId());
-        } else {
-            $track = $this->domainFacade->getFirstTrack();
-        }
+            if ($lastRace) {
+                $track = $this->domainFacade->getNextTrack($lastRace->getTrackId());
+            } else {
+                $track = $this->domainFacade->getFirstTrack();
+            }
 
-        $race = Race::create($track->getId(), $season);
-        $season->addRace($race);
+            $race = Race::create($track->getId(), $season);
+            $season->addRace($race);
 
-        $this->entityManager->persist($race);
-        $this->entityManager->flush();
+            $this->entityManager->persist($race);
+            $this->entityManager->flush();
 
-        $qualificationResultsCollection = $this->simulateQualifications->getQualificationsResults();
+            $qualificationResultsCollection = $this->simulateQualifications->getQualificationsResults();
 
-        $raceResults = $this->getRaceResults($qualificationResultsCollection);
+            $raceResults = $this->getRaceResults($qualificationResultsCollection);
 
-        /* Save qualification results in a database */
-        foreach ($qualificationResultsCollection->getQualificationResults() as $qualificationResult) {
-            $qualification = Qualification::create(
-                $qualificationResult->getDriver()->getId(),
-                $race,
-                $qualificationResult->getPosition(),
-            );
-            $race->addQualification($qualification);
+            /* Save qualification results in a database */
+            foreach ($qualificationResultsCollection->getQualificationResults() as $qualificationResult) {
+                $qualification = Qualification::create(
+                    $qualificationResult->getDriver()->getId(),
+                    $race,
+                    $qualificationResult->getPosition(),
+                );
+                $race->addQualification($qualification);
 
-            $this->entityManager->persist($qualification);
-        }
+                $this->entityManager->persist($qualification);
+            }
 
-        /* Save race results in a database */
-        foreach ($raceResults as $position => $driverId) {
-            $raceResult = RaceResult::create($position, $race, $driverId);
-            $race->addRaceResult($raceResult);
+            /* Save race results in a database */
+            foreach ($raceResults as $position => $driverId) {
+                $raceResult = RaceResult::create($position, $race, $driverId);
+                $race->addRaceResult($raceResult);
 
-            $this->entityManager->persist($raceResult);
-        }
+                $this->entityManager->persist($raceResult);
+            }
 
-        $this->entityManager->flush();
+            $this->entityManager->flush();
 
-        $this->saveDriversPositionsInGeneralClassifications($season);
+            $this->saveDriversPositionsInGeneralClassifications($season);
+        });
     }
 
     public function getRaceResults(QualificationResultsCollection $qualificationResults): array

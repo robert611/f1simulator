@@ -41,6 +41,16 @@ final readonly class ChangeEmailService
 
         $token = TokenGenerator::bin2hex(24);
 
+        $changeEmailConfirmationToken = ChangeEmailConfirmationToken::create(
+            user: $user,
+            newEmail: $formData->newEmail,
+            token: $token,
+            expiryAt: new DateTimeImmutable('+1 hour'),
+        );
+
+        $this->entityManager->persist($changeEmailConfirmationToken);
+        $this->entityManager->flush();
+
         $this->mailerFacade->send(
             new GenericEmail(
                 to: [$user->getEmail()],
@@ -58,15 +68,5 @@ final readonly class ChangeEmailService
                 ],
             ),
         );
-
-        $changeEmailConfirmationToken = ChangeEmailConfirmationToken::create(
-            user: $user,
-            newEmail: $formData->newEmail,
-            token: $token,
-            expiryAt: new DateTimeImmutable('+1 hour'),
-        );
-
-        $this->entityManager->persist($changeEmailConfirmationToken);
-        $this->entityManager->flush();
     }
 }

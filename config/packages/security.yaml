@@ -55,4 +55,5 @@ security:
         - { path: ^/multiplayer, roles: ROLE_USER }
         - { path: ^/account, roles: ROLE_USER }
         - { path: ^/api/doc, roles: PUBLIC_ACCESS }
+        - { path: ^/api/health$, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: ROLE_USER }

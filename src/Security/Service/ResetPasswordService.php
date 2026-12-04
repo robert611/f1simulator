@@ -51,16 +51,17 @@ final readonly class ResetPasswordService
             return;
         }
 
-        // Only the newest link works
-        $this->tokenRepository->invalidateUserTokens($user->getId());
-
         $plainToken = TokenGenerator::bin2hex(32);
-        $this->entityManager->persist(ResetPasswordToken::create(
-            $user,
-            $plainToken,
-            new DateTimeImmutable(sprintf('+%d minutes', self::TOKEN_LIFETIME_MINUTES)),
-        ));
-        $this->entityManager->flush();
+
+        // Only the newest link works; if saving it fails, the old links stay usable
+        $this->entityManager->wrapInTransaction(function () use ($user, $plainToken): void {
+            $this->tokenRepository->invalidateUserTokens($user->getId());
+            $this->entityManager->persist(ResetPasswordToken::create(
+                $user,
+                $plainToken,
+                new DateTimeImmutable(sprintf('+%d minutes', self::TOKEN_LIFETIME_MINUTES)),
+            ));
+        });
 
         $template = 'pl' === $locale ? 'reset_password_pl' : 'reset_password_en';
 
@@ -86,10 +87,15 @@ final readonly class ResetPasswordService
     public function resetPassword(ResetPasswordToken $token, #[SensitiveParameter] string $newPassword): void
     {
         $user = $token->getUser();
-        $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword));
-        $user->setUpdatedAt(new DateTimeImmutable());
-        $this->entityManager->flush();
+        $passwordHash = $this->passwordHasher->hashPassword($user, $newPassword);
 
-        $this->tokenRepository->invalidateUserTokens($user->getId());
+        // All-or-nothing: the password must not change while the reset link stays usable
+        $this->entityManager->wrapInTransaction(function () use ($user, $passwordHash): void {
+            $user->setPassword($passwordHash);
+            $user->setUpdatedAt(new DateTimeImmutable());
+            $this->entityManager->flush();
+
+            $this->tokenRepository->invalidateUserTokens($user->getId());
+        });
     }
 }

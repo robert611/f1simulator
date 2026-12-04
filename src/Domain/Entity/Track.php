@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Entity;
 
+use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Domain\Repository\TrackRepository;
 
@@ -30,6 +32,12 @@ class Track
 
     #[ORM\Column(name: 'longitude', type: 'string', length: 64, nullable: false)]
     private string $longitude;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private DateTimeImmutable $createdAt;
+
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE, nullable: false)]
+    private DateTimeImmutable $updatedAt;
 
     public function getId(): int
     {
@@ -61,6 +69,16 @@ class Track
         return $this->longitude;
     }
 
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
     public static function create(
         string $raceName,
         string $name,
@@ -74,6 +92,8 @@ class Track
         $track->picture = $picture;
         $track->latitude = $latitude;
         $track->longitude = $longitude;
+        $track->createdAt = new DateTimeImmutable();
+        $track->updatedAt = new DateTimeImmutable();
 
         return $track;
     }
@@ -89,5 +109,6 @@ class Track
 
         $this->latitude = $latitude;
         $this->longitude = $longitude;
+        $this->updatedAt = new DateTimeImmutable();
     }
 }

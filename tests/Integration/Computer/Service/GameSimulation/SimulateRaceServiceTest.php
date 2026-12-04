@@ -7,8 +7,15 @@ namespace Tests\Integration\Computer\Service\GameSimulation;
 use Computer\Entity\Race;
 use Computer\Model\GameSimulation\QualificationResult;
 use Computer\Model\GameSimulation\QualificationResultsCollection;
+use Computer\Repository\QualificationRepository;
+use Computer\Repository\RaceRepository;
+use Computer\Repository\RaceResultRepository;
 use Computer\Service\GameSimulation\SimulateRaceService;
+use Computer\Service\SeasonClassifications;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityManagerInterface;
 use Domain\Contract\DTO\DriverDTO;
+use RuntimeException;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Tests\Common\Fixtures;
@@ -312,5 +319,68 @@ class SimulateRaceServiceTest extends KernelTestCase
         self::assertCount(1, $results);
         self::assertArrayHasKey(1, $results);
         self::assertEquals($driver->getId(), $results[1]);
+    }
+
+    #[Test]
+    public function it_saves_nothing_when_simulation_fails_after_race_was_flushed(): void
+    {
+        // given (the last step, after race and results were flushed, fails)
+        $seasonClassifications = $this->createStub(SeasonClassifications::class);
+        $seasonClassifications->method('getDriversClassification')->willThrowException(new RuntimeException());
+
+        // and given (a fresh container, because setUp() already built the real SeasonClassifications)
+        self::ensureKernelShutdown();
+        $container = self::getContainer();
+        $container->set(SeasonClassifications::class, $seasonClassifications);
+        $fixtures = $container->get(Fixtures::class);
+        $service = $container->get(SimulateRaceService::class);
+
+        // and given
+        $user = $fixtures->aCustomUser('user', 'user@example.com');
+        $team = $fixtures->aTeamWithName('Ferrari');
+        $driver = $fixtures->aDriver('Charles', 'Leclerc', $team, 16);
+        $season = $fixtures->aSeason($user, $driver);
+        $fixtures->aTrack('Monaco Grand Prix', 'Monaco', 'monaco.png');
+
+        // when
+        try {
+            $service->simulateRace($season);
+            self::fail('Expected simulation to fail');
+        } catch (RuntimeException) {
+        }
+
+        // then (race, qualifications and results were rolled back)
+        self::assertSame(0, $container->get(RaceRepository::class)->count(['season' => $season->getId()]));
+        self::assertSame(0, $container->get(QualificationRepository::class)->count());
+        self::assertSame(0, $container->get(RaceResultRepository::class)->count());
+    }
+
+    #[Test]
+    public function the_same_race_cannot_be_simulated_twice(): void
+    {
+        // given
+        $user = $this->fixtures->aCustomUser('user', 'user@example.com');
+        $team = $this->fixtures->aTeamWithName('Ferrari');
+        $driver = $this->fixtures->aDriver('Charles', 'Leclerc', $team, 16);
+        $season = $this->fixtures->aSeason($user, $driver);
+        $track = $this->fixtures->aTrack('Monaco Grand Prix', 'Monaco', 'monaco.png');
+        $this->fixtures->aTrack('British Grand Prix', 'Silverstone', 'silverstone.png');
+
+        // and given (another request, e.g. a double click, already saved the first race,
+        // but this request loaded the season before that)
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist(Race::create($track->getId(), $season));
+        $entityManager->flush();
+
+        // when
+        try {
+            $this->simulateRaceService->simulateRace($season);
+            self::fail('Expected the database to reject the same race twice');
+        } catch (UniqueConstraintViolationException) {
+        }
+
+        // then (only the race of the other request is saved)
+        $seasonRaces = self::getContainer()->get(RaceRepository::class)->count(['season' => $season->getId()]);
+        self::assertSame(1, $seasonRaces);
     }
 }

@@ -56,3 +56,8 @@ zamiast losowania zawodnika w wybranym zespole
 - Dodano funkcjonalność przypominania hasła
 - Dodano politykę ponawiania wysyłki maila, jeśli pierwsza próba zawiodła
 - Naprawiono 500 server error, gdy użytkownik API wpisał id w innym formacie niż liczba całkowita
+
+## 1.0.10 (2026-12-04 19:50)
+- Dodano endpointy dla zasobu toru oraz zespołu do modułu OutgoingApi
+- W kilku miejscach w kodzie dodano transakcje podczas wykonywania operacji na bazie danych
+- W kilku tabelach MySQL dodano kolumny created_at oraz updated_at dla ułatwienia diagnostyki systemu

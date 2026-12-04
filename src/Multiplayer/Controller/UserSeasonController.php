@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Multiplayer\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Domain\Contract\DTO\DriverDTO;
 use Domain\Contract\DTO\TrackDTO;
@@ -20,6 +21,7 @@ use Multiplayer\Service\GameSimulation\SimulateLeagueRace;
 use Multiplayer\Service\LeagueClassifications;
 use Multiplayer\Service\LeagueTeamsClassification;
 use Multiplayer\Service\SecretGenerator;
+use Psr\Log\LoggerInterface;
 use Shared\Clock\Clock;
 use Shared\Controller\BaseController;
 use Shared\HashTable;
@@ -42,6 +44,7 @@ class UserSeasonController extends BaseController
         private readonly LeagueClassifications $leagueClassification,
         private readonly EntityManagerInterface $entityManager,
         private readonly Clock $clock,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -195,15 +198,20 @@ class UserSeasonController extends BaseController
         return $this->redirectToRoute('user_season_show', ['id' => $season->getId()]);
     }
 
-    /**
-     * @throws Throwable
-     */
     #[Route('/{id}/simulate/race', name: 'user_season_simulate_race', methods: ['GET'])]
     public function simulateRace(UserSeason $userSeason): RedirectResponse
     {
         $this->denyAccessUnlessGranted(LeagueVoter::SIMULATE_RACE, $userSeason);
 
-        $this->simulateLeagueRace->simulateRace($userSeason);
+        try {
+            $this->simulateLeagueRace->simulateRace($userSeason);
+        } catch (UniqueConstraintViolationException) {
+            // A parallel request (e.g. a double click) already simulated this race
+            // Do nothing
+        } catch (Throwable $e) {
+            $this->logger->error('League race simulation failed', ['exception' => $e]);
+            $this->addFlash('error', 'Nie udało się rozegrać wyścigu. Spróbuj ponownie.');
+        }
 
         return $this->redirectToRoute('user_season_show', ['id' => $userSeason->getId()]);
     }

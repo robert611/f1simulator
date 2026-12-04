@@ -7,7 +7,9 @@ namespace Tests\Functional\Security;
 use DateTimeImmutable;
 use Mailer\AsyncCommand\SendEmail;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Security\Entity\User;
+use Security\Repository\ResetPasswordTokenRepository;
 use Security\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -176,6 +178,42 @@ final class ResetPasswordControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Hasło nie może zawierać');
 
         // and then
+        $passwordHasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+        self::assertTrue($passwordHasher->isPasswordValid($this->findUser($user->getId()), 'Password1...'));
+    }
+
+    #[Test]
+    public function user_sees_error_message_when_password_cannot_be_changed(): void
+    {
+        // given
+        $user = $this->fixtures->aCustomUser(username: 'LuckyLuck', email: 'lucky.luck@gmail.com');
+        $this->fixtures->aResetPasswordToken($user, 'valid-token', new DateTimeImmutable('+1 hour'));
+
+        // and given (invalidating the reset links fails; the same container serves every request)
+        $this->client->disableReboot();
+        $tokenRepository = $this->getMockBuilder(ResetPasswordTokenRepository::class)
+            ->setConstructorArgs([self::getContainer()->get('doctrine')])
+            ->onlyMethods(['invalidateUserTokens'])
+            ->getMock();
+        $tokenRepository->expects($this->once())
+            ->method('invalidateUserTokens')
+            ->willThrowException(new RuntimeException());
+        self::getContainer()->set(ResetPasswordTokenRepository::class, $tokenRepository);
+
+        // when
+        $crawler = $this->client->request('GET', '/reset-password/valid-token');
+        $this->client->submit($crawler->selectButton('Zapisz nowe hasło')->form([
+            'reset_password_form[plainPassword][first]' => 'NewSecurePass1!',
+            'reset_password_form[plainPassword][second]' => 'NewSecurePass1!',
+        ]));
+
+        // then (user goes back to the form, and the link still works)
+        self::assertResponseRedirects('/reset-password/valid-token');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Nie udało się zmienić hasła. Spróbuj ponownie.');
+
+        // and then (the old password still works)
         $passwordHasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($passwordHasher->isPasswordValid($this->findUser($user->getId()), 'Password1...'));
     }

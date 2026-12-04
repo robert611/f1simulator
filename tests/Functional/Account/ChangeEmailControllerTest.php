@@ -8,6 +8,7 @@ use Account\Repository\ChangeEmailConfirmationTokenRepository;
 use Mailer\AsyncCommand\SendEmail;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Security\Repository\UserRepository;
 use Shared\Service\TokenGenerator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -207,5 +208,46 @@ final class ChangeEmailControllerTest extends WebTestCase
 
         // and then
         self::assertEquals('new_email@gmail.com', $user->getEmail());
+    }
+
+    #[Test]
+    public function email_is_not_changed_when_other_links_cannot_be_invalidated(): void
+    {
+        // given (a fresh client, because setUp() already built the real token repository)
+        self::ensureKernelShutdown();
+        $this->client = self::createClient();
+        $container = self::getContainer();
+        $tokenRepository = $this->getMockBuilder(ChangeEmailConfirmationTokenRepository::class)
+            ->setConstructorArgs([$container->get('doctrine')])
+            ->onlyMethods(['invalidateUserTokens'])
+            ->getMock();
+        $tokenRepository->expects($this->once())
+            ->method('invalidateUserTokens')
+            ->willThrowException(new RuntimeException());
+        $container->set(ChangeEmailConfirmationTokenRepository::class, $tokenRepository);
+
+        // and given
+        $user = $container->get(Fixtures::class)->aCustomUser(username: 'LuckyLuck', email: 'lucky.luck@gmail.com');
+        $this->client->loginUser($user);
+        $token = TokenGenerator::bin2hex(24);
+        $container->get(Fixtures::class)->aChangeEmailConfirmationToken(
+            user: $user,
+            newEmail: 'new_email@gmail.com',
+            token: $token,
+            expiryAt: new DateTimeImmutable('+1 hour'),
+        );
+
+        // when
+        $this->client->request('GET', "/account/change-email/confirmation/$token");
+
+        // then
+        self::assertResponseRedirects('/home');
+        $errorFlashBags = $this->client->getRequest()->getSession()->getFlashBag()->get('error');
+        self::assertSame(['Nie udało się zmienić adresu email. Spróbuj ponownie.'], $errorFlashBags);
+
+        // and then (email is unchanged and the link still works)
+        $dbUser = $container->get(UserRepository::class)->find($user->getId());
+        self::assertSame('lucky.luck@gmail.com', $dbUser->getEmail());
+        self::assertTrue($tokenRepository->findOneBy(['token' => $token])->isValid());
     }
 }

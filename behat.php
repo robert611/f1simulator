@@ -13,6 +13,8 @@ return new Config([
                 ],
                 'contexts' => [
                     Tests\Behat\FeatureContext::class,
+                    Tests\Behat\AuthContext::class,
+                    Tests\Behat\RegistrationContext::class,
                 ],
             ],
         ],

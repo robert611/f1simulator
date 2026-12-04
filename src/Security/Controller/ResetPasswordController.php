@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Security\Controller;
 
+use Psr\Log\LoggerInterface;
 use Security\Form\ResetPasswordFormType;
 use Security\Form\ResetPasswordRequestFormType;
 use Security\Repository\ResetPasswordTokenRepository;
@@ -13,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 
 final class ResetPasswordController extends BaseController
 {
@@ -20,6 +22,7 @@ final class ResetPasswordController extends BaseController
         private readonly ResetPasswordService $resetPasswordService,
         private readonly ResetPasswordTokenRepository $tokenRepository,
         private readonly TranslatorInterface $translator,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -65,7 +68,14 @@ final class ResetPasswordController extends BaseController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->resetPasswordService->resetPassword($resetPasswordToken, $form->get('plainPassword')->getData());
+            try {
+                $this->resetPasswordService->resetPassword($resetPasswordToken, $form->get('plainPassword')->getData());
+            } catch (Throwable $e) {
+                $this->logger->error('Password reset failed', ['exception' => $e]);
+                $this->addFlash('error', $this->translator->trans('reset_password.reset.failed', [], 'front'));
+
+                return $this->redirectToRoute('app_reset_password', ['token' => $token]);
+            }
 
             $this->addFlash('success', $this->translator->trans('reset_password.reset.password_changed', [], 'front'));
 
