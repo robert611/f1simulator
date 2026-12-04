@@ -81,7 +81,8 @@
             "new_password_placeholder": "Enter a new password",
             "submit": "Save new password",
             "invalid_link": "The password reset link is invalid or has expired.",
-            "password_changed": "Your password has been changed, you can log in now."
+            "password_changed": "Your password has been changed, you can log in now.",
+            "failed": "Your password could not be changed. Please try again."
         }
     },
     "homepage": {

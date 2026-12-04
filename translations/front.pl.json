@@ -81,7 +81,8 @@
             "new_password_placeholder": "Wprowadź nowe hasło",
             "submit": "Zapisz nowe hasło",
             "invalid_link": "Link do resetowania hasła jest nieprawidłowy lub wygasł.",
-            "password_changed": "Hasło zostało zmienione, możesz się teraz zalogować."
+            "password_changed": "Hasło zostało zmienione, możesz się teraz zalogować.",
+            "failed": "Nie udało się zmienić hasła. Spróbuj ponownie."
         }
     },
     "homepage": {

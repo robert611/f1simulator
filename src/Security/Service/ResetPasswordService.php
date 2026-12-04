@@ -86,10 +86,15 @@ final readonly class ResetPasswordService
     public function resetPassword(ResetPasswordToken $token, #[SensitiveParameter] string $newPassword): void
     {
         $user = $token->getUser();
-        $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword));
-        $user->setUpdatedAt(new DateTimeImmutable());
-        $this->entityManager->flush();
+        $passwordHash = $this->passwordHasher->hashPassword($user, $newPassword);
 
-        $this->tokenRepository->invalidateUserTokens($user->getId());
+        // All-or-nothing: the password must not change while the reset link stays usable
+        $this->entityManager->wrapInTransaction(function () use ($user, $passwordHash): void {
+            $user->setPassword($passwordHash);
+            $user->setUpdatedAt(new DateTimeImmutable());
+            $this->entityManager->flush();
+
+            $this->tokenRepository->invalidateUserTokens($user->getId());
+        });
     }
 }
